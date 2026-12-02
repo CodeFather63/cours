@@ -4,11 +4,20 @@ Bienvenue dans le cours de mathématiques de terminale.
 ## Cahier de texte
 
 
-##vendredi 27 Novembre :
 
-## jeudi 26 Novembre :
+## vendredi 04 Décembre : Fin Partie B
 
-## mardi 25 Décembre : Correction Etape 4 par les élèves au tableau. 
+## jeudi 03 Décembre : Eval CH5_Géométrie Partie A avec Bonus Partie B puis cours Partie B
+
+## mercredi 02 Décembre : CH5_Géométrie Partie B_5.5 et 5.6
+
+## lundi 30 Novembre : CH5_Géométrie Partie B_5.3_5.4
+
+## vendredi 27 Novembre : CH5_Géométrie Partie B-5.1 et 5.2
+
+## jeudi 26 Novembre : CH5_Géométrie Partie B_5.1
+
+## mardi 25 Novembre : Correction Etape 4 par les élèves au tableau. 
 
 ## Vendredi 6 Novembre au mercredi 25 Novembre  : CH5_Géométrie Partie A
 
