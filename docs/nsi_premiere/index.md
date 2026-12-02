@@ -2,7 +2,14 @@
 
 ## Cahier de texte
 
-###Vendredi 27 Novembre :
+
+### Vendredi 11 Décembre : Evaluation sur les listes et les notions de ce début d'année.  
+
+### mardi 01 décembre au 8 janvier 2027 : Début d'un projet à choisir, faire et présenter.
+
+### lundi 30 novembre : Point sur les listes
+
+### Vendredi 27 Novembre :
 Finir les TP sur les listes puis continuer avec les : 
  - Exercice 6 — Zip et Unzip 
  - Exercice 15 — Cartes à jouer 
