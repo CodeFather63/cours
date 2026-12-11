@@ -1,0 +1,1128 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color:#1b1b1b; line-height:1.55; padding: 22px 30px; font-size:13.5px;}
+h1 { font-size:22px; border-bottom:2px solid #2b6cb0; padding-bottom:6px; }
+h2 { font-size:18px; color:#2b6cb0; margin-top:30px; border-top:1px solid #ddd; padding-top:16px;}
+h3 { font-size:15px; margin-top:18px; color:#333;}
+img { max-width: 90%; display:block; margin: 12px auto; }
+code { background:#f0f0f0; padding:1px 4px; border-radius:3px; font-family: "SF Mono", Menlo, monospace; font-size:0.9em;}
+pre { background:#f5f5f5; border:1px solid #ddd; border-radius:4px; padding:10px; overflow-x:auto; white-space:pre-wrap; word-wrap:break-word;}
+pre code { background:none; padding:0; white-space:pre-wrap;}
+table { border-collapse: collapse; width:100%; margin:12px 0;}
+th, td { border:1px solid #ccc; padding:6px 10px; text-align:left;}
+th { background:#eef3f8; }
+a { color:#2b6cb0; text-decoration:none; }
+details { background:#f7faf7; border:1px solid #cfe3cf; border-radius:4px; padding:8px 12px; margin:10px 0;}
+summary { cursor:default; font-weight:600; color:#1a7a1a;}
+.doc-header { color:#888; font-size:11px; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;}
+.note { color:#666; font-style:italic; padding:10px 0;}
+.codefile { color:#555; font-size:12px; margin:4px 0 2px 0;}
+hr { border:none; border-top:1px solid #ddd; margin:20px 0;}
+</style></head><body><div class="doc-header">NSI Première — CH4 - Types structurés — Corrigé</div><h1>Corrigé — CH4 - Types structurés</h1>
+<h2>1. Introduction</h2>
+<h1>Prérequis — Types et structures</h1>
+<details open class="question" open="open">
+<summary>Question 1</summary>
+<p>De quel type est la valeur <code>10.0</code> ?</p>
+<ul>
+<li>a) Nombre entier</li>
+<li>b) Nombre à virgule flottante</li>
+<li>c) Chaîne de caractères</li>
+</ul>
+<details open class="success">
+<summary>Réponse</summary>
+<p><strong>b) Nombre à virgule flottante</strong></p>
+</details>
+</details>
+<hr />
+<details open class="question" open="open">
+<summary>Question 2</summary>
+<p>Quelle instruction donne à la variable <code>a</code> la valeur <code>10</code> ?</p>
+<ul>
+<li>a) <code>a == 10</code></li>
+<li>b) <code>a = 10</code></li>
+<li>c) <code>a ← 10</code></li>
+</ul>
+<details open class="success">
+<summary>Réponse</summary>
+<p><strong>b) <code>a = 10</code></strong></p>
+</details>
+</details>
+<hr />
+<details open class="question" open="open">
+<summary>Question 3</summary>
+<p>L'instruction <code>for i in range(10)</code> est :</p>
+<ul>
+<li>a) Une boucle bornée</li>
+<li>b) Une boucle non bornée</li>
+<li>c) Ni l'une ni l'autre</li>
+</ul>
+<details open class="success">
+<summary>Réponse</summary>
+<p><strong>a) Une boucle bornée</strong></p>
+</details>
+</details>
+<hr />
+<details open class="question" open="open">
+<summary>Question 4</summary>
+<p>L'instruction <code>while a &gt; 0:</code> est :</p>
+<ul>
+<li>a) Une boucle bornée</li>
+<li>b) Une boucle non bornée</li>
+<li>c) Ni l'une ni l'autre</li>
+</ul>
+<details open class="success">
+<summary>Réponse</summary>
+<p><strong>b) Une boucle non bornée</strong></p>
+</details>
+</details>
+<hr />
+<details open class="question" open="open">
+<summary>Question 5</summary>
+<p>Quelle est la valeur de <code>a</code> à la fin du programme suivant ?</p>
+<p><code>python
+a = 0
+for i in range(5):
+    a = a + i</code></p>
+<ul>
+<li>a) <code>a</code> vaut 0</li>
+<li>b) <code>a</code> vaut 10</li>
+<li>c) <code>a</code> vaut 15</li>
+</ul>
+<details open class="success">
+<summary>Réponse</summary>
+<p><strong>b) <code>a</code> vaut 10</strong></p>
+</details>
+</details>
+<hr />
+<details open class="question" open="open">
+<summary>Question 6</summary>
+<p>Quelle est la valeur de <code>a</code> à la fin du programme suivant ?</p>
+<p><code>python
+a = 10
+def f(a):
+    a = a*2
+f(0)</code></p>
+<ul>
+<li>a) <code>a</code> vaut 0</li>
+<li>b) <code>a</code> vaut 10</li>
+<li>c) <code>a</code> vaut 20</li>
+</ul>
+<details open class="success">
+<summary>Réponse</summary>
+<p><strong>b) <code>a</code> vaut 10</strong></p>
+</details>
+</details>
+<h2>2. Activités</h2>
+<p class="note">Aucun corrigé disponible pour cette partie pour le moment.</p>
+<h2>3. Cours</h2>
+<p class="note">Aucun exercice à corriger dans le Cours.</p>
+<h2>4. Exercices</h2>
+<p class="codefile">📄 Corrigé — tous les exercices — <code>corrige.py</code></p><pre><code># coding: utf-8
+
+##### ##### #####   ##### ##### ##### ##### ##### #####
+#####     EXERCICES — TUPLES, LISTES ET DICTIONNAIRES
+##### ##### #####   ##### ##### ##### ##### ##### #####
+
+
+###################################
+#####                         #####
+#####      EXERCICE 1         #####
+#####         Points          #####
+#####                         #####
+###################################
+
+def milieu(p1: tuple, p2: tuple) -&gt; tuple:
+    return ((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2)
+
+##### test #####
+# print(milieu((0, 0), (4, 6)))   # (2.0, 3.0)
+
+
+###################################
+#####                         #####
+#####      EXERCICE 2         #####
+#####          Dates          #####
+#####                         #####
+###################################
+
+def anterieur(d1: tuple, d2: tuple) -&gt; bool:
+    # On compare année, puis mois, puis jour
+    j1, m1, a1 = d1
+    j2, m2, a2 = d2
+    if a1 != a2:
+        return a1 &lt; a2
+    if m1 != m2:
+        return m1 &lt; m2
+    return j1 &lt; j2
+
+def age(d1: tuple, d2: tuple) -&gt; int:
+    j1, m1, a1 = d1
+    j2, m2, a2 = d2
+    annees = a2 - a1
+    # Si l&#x27;anniversaire n&#x27;est pas encore passé cette année, on enlève 1
+    if (m2, j2) &lt; (m1, j1):
+        annees -= 1
+    return annees
+
+##### test #####
+# print(anterieur((1, 1, 2000), (1, 1, 2010)))   # True
+# print(age((15, 3, 1990), (15, 3, 2024)))        # 34
+
+
+###################################
+#####                         #####
+#####      EXERCICE 3         #####
+#####        Personnes        #####
+#####                         #####
+###################################
+
+def nom_annee(personne: tuple) -&gt; tuple:
+    # personne = ((prénom, nom), (j, m, a))
+    nom = personne[0][1]
+    annee = personne[1][2]
+    return (nom, annee)
+
+##### test #####
+# p = ((&quot;Alice&quot;, &quot;Dupont&quot;), (12, 5, 1995))
+# print(nom_annee(p))   # (&quot;Dupont&quot;, 1995)
+
+
+###################################
+#####                         #####
+#####      EXERCICE 4         #####
+#####        Moyenne          #####
+#####                         #####
+###################################
+
+def moyenne(tableau: list) -&gt; float:
+    total: float = 0
+    for x in tableau:
+        total += x
+    return total / len(tableau)
+
+##### test #####
+# print(moyenne([1, 2, 3, 4, 5]))   # 3.0
+
+
+###################################
+#####                         #####
+#####      EXERCICE 5         #####
+#####    Tableau ordonné      #####
+#####                         #####
+###################################
+
+def est_ordonne(tableau: list) -&gt; bool:
+    for i in range(len(tableau) - 1):
+        if tableau[i] &gt; tableau[i + 1]:
+            return False
+    return True
+
+##### test #####
+# print(est_ordonne([1, 2, 3, 4]))   # True
+# print(est_ordonne([1, 3, 2, 4]))   # False
+
+
+###################################
+#####                         #####
+#####      EXERCICE 6         #####
+#####      Zip et Unzip       #####
+#####                         #####
+###################################
+
+def unzip(t: list) -&gt; tuple:
+    tx: list = []
+    ty: list = []
+    for x, y in t:
+        tx.append(x)
+        ty.append(y)
+    return (tx, ty)
+
+def zip(tx: list, ty: list) -&gt; list:
+    t: list = []
+    for i in range(len(tx)):
+        t.append((tx[i], ty[i]))
+    return t
+
+##### test #####
+# t = [(0,0), (0,100), (50,150)]
+# print(unzip(t))           # ([0, 0, 50], [0, 100, 150])
+# print(zip([0, 1], [2, 3])) # [(0, 2), (1, 3)]
+
+
+###################################
+#####                         #####
+#####      EXERCICE 7         #####
+#####    Divisible par 7      #####
+#####                         #####
+###################################
+
+# a) Tableau de 1000 booléens
+divisible_7: list = [False] * 1000
+for i in range(0, 1000, 7):
+    divisible_7[i] = True
+
+# b) Combien de nombres &lt; 1000 sont divisibles par 7 ?
+compte: int = 0
+plus_grand: int = 0
+for i in range(1000):
+    if divisible_7[i]:
+        compte += 1
+        plus_grand = i
+# print(f&quot;Nombre de multiples de 7 &lt; 1000 : {compte}&quot;)
+# print(f&quot;Plus grand multiple de 7 &lt; 1000 : {plus_grand}&quot;)
+
+
+###################################
+#####                         #####
+#####      EXERCICE 8         #####
+#####       Palindrome        #####
+#####                         #####
+###################################
+
+def palindrome(chaine: str) -&gt; bool:
+    for i in range(len(chaine) // 2):
+        if chaine[i] != chaine[len(chaine) - 1 - i]:
+            return False
+    return True
+
+##### test #####
+# print(palindrome(&quot;ressasser&quot;))   # True
+# print(palindrome(&quot;bonjour&quot;))     # False
+
+
+###################################
+#####                         #####
+#####      EXERCICE 9         #####
+#####   Entier depuis chaîne  #####
+#####                         #####
+###################################
+
+def chaine_vers_entier(chaine: str) -&gt; int:
+    resultat: int = 0
+    for c in chaine:
+        # ord(&#x27;0&#x27;) = 48, donc ord(c) - ord(&#x27;0&#x27;) donne le chiffre
+        resultat = resultat * 10 + (ord(c) - ord(&#x27;0&#x27;))
+    return resultat
+
+##### test #####
+# print(chaine_vers_entier(&quot;12345&quot;))   # 12345
+
+
+###################################
+#####                         #####
+#####      EXERCICE 10        #####
+#####      Mot de passe       #####
+#####                         #####
+###################################
+
+def mot_de_passe_valide(mdp: str) -&gt; bool:
+    if len(mdp) &lt; 8:
+        return False
+    majuscule: bool = False
+    minuscule: bool = False
+    chiffre: bool = False
+    special: bool = False
+    for c in mdp:
+        if c.isupper():
+            majuscule = True
+        elif c.islower():
+            minuscule = True
+        elif c.isdigit():
+            chiffre = True
+        else:
+            special = True
+    return majuscule and minuscule and chiffre and special
+
+##### test #####
+# print(mot_de_passe_valide(&quot;Abc1!xyz&quot;))   # True
+# print(mot_de_passe_valide(&quot;abc&quot;))        # False
+
+
+###################################
+#####                         #####
+#####      EXERCICE 11        #####
+#####    Nombre de mots       #####
+#####                         #####
+###################################
+
+# Version avec split
+def nb_mots_split(phrase: str) -&gt; int:
+    return len(phrase.split())
+
+# Version sans split
+def nb_mots(phrase: str) -&gt; int:
+    if len(phrase) == 0:
+        return 0
+    compte: int = 1
+    for c in phrase:
+        if c == &#x27; &#x27;:
+            compte += 1
+    return compte
+
+##### test #####
+# print(nb_mots_split(&quot;Le petit chat est mort&quot;))   # 5
+# print(nb_mots(&quot;Le petit chat est mort&quot;))         # 5
+
+
+###################################
+#####                         #####
+#####      EXERCICE 12        #####
+#####    Longueur des mots    #####
+#####                         #####
+###################################
+
+# Version avec split
+def longueur_mots_split(phrase: str) -&gt; list:
+    return [len(mot) for mot in phrase.split()]
+
+# Version sans split
+def longueur_mots(phrase: str) -&gt; list:
+    longueurs: list = []
+    longueur_courante: int = 0
+    for c in phrase:
+        if c == &#x27; &#x27;:
+            longueurs.append(longueur_courante)
+            longueur_courante = 0
+        else:
+            longueur_courante += 1
+    longueurs.append(longueur_courante)
+    return longueurs
+
+##### test #####
+# print(longueur_mots(&quot;Le petit chat est mort&quot;))   # [2, 5, 4, 3, 4]
+
+
+###################################
+#####                         #####
+#####      EXERCICE 13        #####
+#####       Capitales         #####
+#####                         #####
+###################################
+
+capitales: dict = {
+    &quot;France&quot;: &quot;Paris&quot;,
+    &quot;Allemagne&quot;: &quot;Berlin&quot;,
+    &quot;Espagne&quot;: &quot;Madrid&quot;,
+    &quot;Italie&quot;: &quot;Rome&quot;,
+    &quot;Royaume-Uni&quot;: &quot;Londres&quot;,
+    &quot;Portugal&quot;: &quot;Lisbonne&quot;,
+    &quot;Belgique&quot;: &quot;Bruxelles&quot;,
+    &quot;Pays-Bas&quot;: &quot;Amsterdam&quot;,
+}
+
+def pays_de_capitale(ville: str) -&gt; str | None:
+    for pays, capitale in capitales.items():
+        if capitale == ville:
+            return pays
+    return None
+
+##### test #####
+# print(pays_de_capitale(&quot;Paris&quot;))    # &quot;France&quot;
+# print(pays_de_capitale(&quot;Tokyo&quot;))    # None
+
+
+###################################
+#####                         #####
+#####      EXERCICE 14        #####
+#####  Personnes (dico)       #####
+#####                         #####
+###################################
+
+personnes: dict = {
+    &quot;Jean Aymar&quot;: {&quot;taille&quot;: 178, &quot;pays&quot;: &quot;USA&quot;, &quot;age&quot;: 31},
+    &quot;Clio Patre&quot;: {&quot;pays&quot;: &quot;Portugal&quot;, &quot;age&quot;: 32, &quot;taille&quot;: 179}
+}
+
+def age_personne(nom: str) -&gt; int | None:
+    if nom not in personnes:
+        return None
+    return personnes[nom][&quot;age&quot;]
+
+def taille_moyenne() -&gt; float:
+    total: int = 0
+    for p in personnes.values():
+        total += p[&quot;taille&quot;]
+    return total / len(personnes)
+
+##### test #####
+# print(age_personne(&quot;Jean Aymar&quot;))   # 31
+# print(taille_moyenne())             # 178.5
+
+
+###################################
+#####                         #####
+#####      EXERCICE 15        #####
+#####    Cartes à jouer       #####
+#####                         #####
+###################################
+
+COULEURS: list = [&quot;Pique&quot;, &quot;Coeur&quot;, &quot;Carreau&quot;, &quot;Trèfle&quot;]
+NOMS_VALEURS: dict = {11: &quot;Valet&quot;, 12: &quot;Dame&quot;, 13: &quot;Roi&quot;, 14: &quot;As&quot;}
+
+def carte_valide(carte: tuple) -&gt; bool:
+    valeur, couleur = carte
+    return 2 &lt;= valeur &lt;= 14 and couleur in COULEURS
+
+def nom_carte(carte: tuple) -&gt; str:
+    valeur, couleur = carte
+    if valeur in NOMS_VALEURS:
+        nom_valeur = NOMS_VALEURS[valeur]
+    else:
+        nom_valeur = str(valeur)
+    return f&quot;{nom_valeur} de {couleur}&quot;
+
+# c) Jeu de 52 cartes
+jeu: list = []
+for couleur in COULEURS:
+    for valeur in range(2, 15):
+        jeu.append((valeur, couleur))
+
+# d) Tirer une carte au hasard
+from random import randint
+def tirer_carte() -&gt; tuple:
+    return jeu[randint(0, len(jeu) - 1)]
+
+##### test #####
+# print(nom_carte((14, &quot;Trèfle&quot;)))   # &quot;As de Trèfle&quot;
+# print(nom_carte((7, &quot;Pique&quot;)))     # &quot;7 de Pique&quot;
+# print(nom_carte(tirer_carte()))
+
+
+###################################
+#####                         #####
+#####      EXERCICE 16        #####
+#####  Calcul de distances    #####
+#####                         #####
+###################################
+
+from math import sqrt
+
+dessin1 = [(100, 100), (200, 200), (200, 100), (100, 200), (100, 100)]
+
+def distance(p1: tuple, p2: tuple) -&gt; float:
+    return sqrt((p2[0] - p1[0])**2 + (p2[1] - p1[1])**2)
+
+def dimensions(dessin: list) -&gt; tuple:
+    xs = [p[0] for p in dessin]
+    ys = [p[1] for p in dessin]
+    largeur = max(xs) - min(xs)
+    hauteur = max(ys) - min(ys)
+    return (largeur, hauteur)
+
+def longueur_dessin(dessin: list) -&gt; float:
+    total: float = 0
+    for i in range(len(dessin) - 1):
+        total += distance(dessin[i], dessin[i + 1])
+    return total
+
+##### test #####
+# print(distance((0, 0), (3, 4)))      # 5.0
+# print(dimensions(dessin1))            # (100, 100)
+# print(longueur_dessin(dessin1))
+
+
+###################################
+#####                         #####
+#####      EXERCICE 17        #####
+#####   Inverser un tableau   #####
+#####                         #####
+###################################
+
+def inverse_tableau(t: list) -&gt; list:
+    resultat: list = list(t)  # copie pour éviter l&#x27;alias
+    for i in range(len(resultat) // 2):
+        j = len(resultat) - 1 - i
+        resultat[i], resultat[j] = resultat[j], resultat[i]
+    return resultat
+
+def inverse_chaine(chaine: str) -&gt; str:
+    return &quot;&quot;.join(inverse_tableau(list(chaine)))
+
+##### test #####
+# print(inverse_tableau([1, 2, 3]))   # [3, 2, 1]
+# print(inverse_chaine(&quot;bonjour&quot;))    # &quot;ruojnob&quot;
+
+
+###################################
+#####                         #####
+#####      EXERCICE 18        #####
+#####    Tester le hasard     #####
+#####                         #####
+###################################
+
+from random import random
+from matplotlib.pyplot import bar, show
+
+def histogramme_random(n: int) -&gt; None:
+    t: list = [0] * 10
+    for _ in range(n):
+        valeur = random()
+        indice = int(valeur * 10)
+        if indice == 10:
+            indice = 9
+        t[indice] += 1
+    bar(range(len(t)), t)
+    show()
+
+##### test #####
+# histogramme_random(1000)
+# histogramme_random(1000000)
+
+
+###################################
+#####                         #####
+#####      EXERCICE 19        #####
+#####      Loi Normale        #####
+#####                         #####
+###################################
+
+from random import randint
+from matplotlib.pyplot import bar, show
+
+# a) Lancement de deux dés
+def histogramme_deux_des(n: int) -&gt; None:
+    t: list = [0] * 13
+    for _ in range(n):
+        somme = randint(1, 6) + randint(1, 6)
+        t[somme] += 1
+    bar(range(13), t)
+    show()
+
+# b) Lancement de n dés
+def histogramme_n_des(nb_des: int, nb_tirages: int) -&gt; None:
+    maximum = nb_des * 6
+    t: list = [0] * (maximum + 1)
+    for _ in range(nb_tirages):
+        somme = sum(randint(1, 6) for _ in range(nb_des))
+        t[somme] += 1
+    bar(range(maximum + 1), t)
+    show()
+
+# c) Pile ou face
+def histogramme_pile_ou_face(nb_series: int) -&gt; None:
+    t: list = [0] * 101
+    for _ in range(nb_series):
+        piles = sum(randint(0, 1) for _ in range(100))
+        t[piles] += 1
+    bar(range(101), t)
+    show()
+
+##### test #####
+# histogramme_deux_des(10000)
+# histogramme_n_des(5, 10000)
+# histogramme_pile_ou_face(10000)
+
+
+###################################
+#####                         #####
+#####      EXERCICE 20        #####
+#####   Taux d&#x27;imposition     #####
+#####                         #####
+###################################
+
+from matplotlib.pyplot import plot, show
+
+# a) Tranches : (limite_haute, taux)
+tranches: list = [
+    (10000,        0.00),
+    (25000,        0.11),
+    (75000,        0.30),
+    (150000,       0.41),
+    (float(&#x27;inf&#x27;), 0.45),
+]
+
+# b) Calcule le montant de l&#x27;impôt pour un revenu donné
+def impot(revenu: float) -&gt; float:
+    total: float = 0
+    limite_precedente: float = 0
+    for limite, taux in tranches:
+        if revenu &lt;= limite:
+            total += (revenu - limite_precedente) * taux
+            break
+        else:
+            total += (limite - limite_precedente) * taux
+            limite_precedente = limite
+    return total
+
+# c) Graphe impôt en fonction du revenu
+def graphe_impot() -&gt; None:
+    tx = list(range(0, 200001, 5000))
+    ty = [impot(r) for r in tx]
+    plot(tx, ty)
+    show()
+
+# d) Taux marginal d&#x27;imposition
+def graphe_taux_marginal() -&gt; None:
+    tx = list(range(1, 200001, 5000))
+    ty = [impot(r) / r * 100 for r in tx]
+    plot(tx, ty)
+    show()
+
+# e) Comparaison
+# print(f&quot;Revenu 15000  : impôt={impot(15000):.0f}€, taux marginal={impot(15000)/15000*100:.1f}%&quot;)
+# print(f&quot;Revenu 50000  : impôt={impot(50000):.0f}€, taux marginal={impot(50000)/50000*100:.1f}%&quot;)
+# print(f&quot;Revenu 200000 : impôt={impot(200000):.0f}€, taux marginal={impot(200000)/200000*100:.1f}%&quot;)
+
+
+###################################
+#####                         #####
+#####      EXERCICE 21        #####
+#####       Anagramme         #####
+#####                         #####
+###################################
+
+def retire_element(t: list, e) -&gt; bool:
+    for i in range(len(t)):
+        if t[i] == e:
+            t.pop(i)
+            return True
+    return False
+
+def meme_contenu(t1: list, t2: list) -&gt; bool:
+    copie = list(t2)  # copie pour éviter l&#x27;alias
+    for e in t1:
+        if not retire_element(copie, e):
+            return False
+    return len(copie) == 0
+
+def anagramme(s1: str, s2: str) -&gt; bool:
+    return s1 != s2 and meme_contenu(list(s1), list(s2))
+
+##### test #####
+# print(anagramme(&quot;chien&quot;, &quot;niche&quot;))   # True
+# print(anagramme(&quot;bonjour&quot;, &quot;jour&quot;))  # False
+
+
+###################################
+#####                         #####
+#####      EXERCICE 22        #####
+#####  Mélanger un tableau    #####
+#####                         #####
+###################################
+
+from random import randint
+
+def melanger(t: list) -&gt; list:
+    source: list = list(t)  # copie pour éviter l&#x27;alias
+    resultat: list = []
+    while len(source) &gt; 0:
+        i = randint(0, len(source) - 1)
+        resultat.append(source.pop(i))
+    return resultat
+
+##### test #####
+# print(melanger([1, 2, 3, 4, 5]))
+# jeu_melange = melanger(jeu)
+
+
+###################################
+#####                         #####
+#####      EXERCICE 23        #####
+#####        Bataille         #####
+#####                         #####
+###################################
+
+def duel(c1: tuple, c2: tuple) -&gt; int:
+    if c1[0] == c2[0]:
+        return 0
+    elif c1[0] &gt; c2[0]:
+        return 1
+    else:
+        return 2
+
+def tirer() -&gt; tuple:
+    return jeu[randint(0, len(jeu) - 1)]
+
+def jouer() -&gt; tuple:
+    nb_duels: int = 0
+    gagnant: int = 0
+    while gagnant == 0:
+        c1 = tirer()
+        c2 = tirer()
+        nb_duels += 1
+        gagnant = duel(c1, c2)
+    return (gagnant, nb_duels)
+
+##### test #####
+# print(jouer())   # ex: (1, 3) =&gt; joueur 1 gagne en 3 duels
+
+
+###################################
+#####                         #####
+#####      EXERCICE 24        #####
+#####  Inverser un dico       #####
+#####                         #####
+###################################
+
+def inverse_dict(dico: dict) -&gt; dict:
+    return {valeur: cle for cle, valeur in dico.items()}
+
+# b) Pas toujours possible : si deux clés ont la même valeur,
+#    l&#x27;inversion perd de l&#x27;information.
+# c) Vrai seulement si le dictionnaire est une bijection
+#    (toutes les valeurs sont distinctes).
+
+##### test #####
+# print(inverse_dict(capitales))
+
+
+###################################
+#####                         #####
+#####      EXERCICE 25        #####
+#####        Scrabble         #####
+#####                         #####
+###################################
+
+valeurs_Scrabble: dict = {10: &#x27;kwxyz&#x27;, 8: &#x27;jq&#x27;, 4: &#x27;fhv&#x27;, 3: &#x27;bcp&#x27;, 2: &#x27;dmg&#x27;}
+
+# b) Construire lettres_Scrabble
+lettres_Scrabble: dict = {}
+for score, lettres in valeurs_Scrabble.items():
+    for lettre in lettres:
+        lettres_Scrabble[lettre] = score
+for c in &quot;abcdefghijklmnopqrstuvwxyz&quot;:
+    if c not in lettres_Scrabble:
+        lettres_Scrabble[c] = 1
+
+# c) Valeur d&#x27;un mot
+def valeur_mot(mot: str) -&gt; int:
+    total: int = 0
+    for c in mot.lower():
+        if c in lettres_Scrabble:
+            total += lettres_Scrabble[c]
+    return total
+
+mots_test = [&quot;entrais&quot;, &quot;ratines&quot;, &quot;satiner&quot;, &quot;riantes&quot;, &quot;transie&quot;]
+# print(max(mots_test, key=valeur_mot))
+
+# d) Case &quot;lettre compte triple&quot; en position 4 (indice 3)
+def valeur_mot_triple(mot: str, position: int) -&gt; int:
+    total: int = 0
+    for i, c in enumerate(mot.lower()):
+        if c in lettres_Scrabble:
+            if i == position:
+                total += lettres_Scrabble[c] * 3
+            else:
+                total += lettres_Scrabble[c]
+    return total
+
+# print(max(mots_test, key=lambda m: valeur_mot_triple(m, 3)))
+
+
+###################################
+#####                         #####
+#####      EXERCICE 26        #####
+#####       Géographie        #####
+#####                         #####
+###################################
+
+# Les dictionnaires sont définis dans 26.py — les copier ici ou importer
+
+# a) Villes dont la latitude &lt; 23,43
+# for ville, (longitude, latitude) in villes_coordonnees.items():
+#     if latitude &lt; 23.43:
+#         print(ville)
+
+# b) Ville la plus peuplée
+# ville_max = max(villes_population, key=lambda v: villes_population[v])
+# print(ville_max, villes_coordonnees[ville_max])
+
+# c) Stats par pays
+def stats_pays(pays: str) -&gt; None:
+    villes = villes_pays[pays]
+    total_habitants: int = 0
+    total_longitude: float = 0
+    total_latitude: float = 0
+    for ville in villes:
+        total_habitants += villes_population[ville]
+        total_longitude += villes_coordonnees[ville][0]
+        total_latitude += villes_coordonnees[ville][1]
+    n = len(villes)
+    print(f&quot;Habitants : {total_habitants}&quot;)
+    print(f&quot;Longitude moyenne : {total_longitude / n:.2f}&quot;)
+    print(f&quot;Latitude moyenne  : {total_latitude / n:.2f}&quot;)
+
+
+###################################
+#####                         #####
+#####      EXERCICE 27        #####
+#####  Liste de tâches        #####
+#####                         #####
+###################################
+
+todo_list: dict = {
+    &quot;Faire les courses&quot;: True,
+    &quot;Ranger le garage&quot;: False,
+    &quot;Compléter l&#x27;exercice 4&quot;: False,
+}
+
+def taches_restantes() -&gt; int:
+    compte: int = 0
+    for tache, fait in todo_list.items():
+        if not fait:
+            print(f&quot;- {tache}&quot;)
+            compte += 1
+    return compte
+
+def gerer_todo() -&gt; None:
+    while True:
+        # Affichage numéroté
+        taches = list(todo_list.keys())
+        for i, tache in enumerate(taches):
+            statut = &quot;v&quot; if todo_list[tache] else &quot; &quot;
+            print(f&quot;{i+1}. [{statut}] {tache}&quot;)
+        commande: str = input(&quot;Commande (+, -N, vN, ?) : &quot;).strip()
+        if commande == &quot;+&quot;:
+            nom = input(&quot;Nom de la tâche : &quot;)
+            todo_list[nom] = False
+        elif commande.startswith(&quot;-&quot;):
+            i = int(commande[1:]) - 1
+            del todo_list[taches[i]]
+        elif commande.startswith(&quot;v&quot;):
+            i = int(commande[1:]) - 1
+            todo_list[taches[i]] = not todo_list[taches[i]]
+        elif commande == &quot;?&quot;:
+            for tache, fait in todo_list.items():
+                if not fait:
+                    print(f&quot;- {tache}&quot;)
+
+
+###################################
+#####                         #####
+#####      EXERCICE 28        #####
+#####        Annuaire         #####
+#####                         #####
+###################################
+
+annuaire: dict = {}
+
+def parser_contact(chaine: str) -&gt; tuple:
+    # Format : &quot;Prénom Nom Téléphone&quot;
+    parties = chaine.split()
+    tel = parties[-1]
+    prenom = parties[0]
+    nom = &quot; &quot;.join(parties[1:-1])
+    return (nom, prenom, tel)
+
+def ajouter_contact(contact: tuple) -&gt; None:
+    nom, prenom, tel = contact
+    cle = f&quot;{prenom} {nom}&quot;
+    annuaire[cle] = tel
+
+def gerer_annuaire() -&gt; None:
+    while True:
+        choix = input(&quot;(a)jouter ou (r)echercher ? &quot;).strip().lower()
+        if choix == &quot;a&quot;:
+            entree = input(&quot;Prénom Nom Téléphone : &quot;)
+            ajouter_contact(parser_contact(entree))
+        elif choix == &quot;r&quot;:
+            recherche = input(&quot;Prénom et Nom : &quot;)
+            if recherche in annuaire:
+                print(f&quot;Téléphone : {annuaire[recherche]}&quot;)
+            else:
+                print(&quot;Erreur : personne introuvable&quot;)
+
+# d) Recherche par nom ou prénom seul
+def recherche_partielle(terme: str) -&gt; list:
+    resultats: list = []
+    for cle, tel in annuaire.items():
+        prenom, nom = cle.split(&quot; &quot;, 1)
+        if terme == prenom or terme == nom:
+            resultats.append((cle, tel))
+    return resultats
+</code></pre>
+<h2>5. QCM</h2>
+<h1>QCM — Types et structures</h1>
+<details open class="question" open="open">
+<summary>Question 1</summary>
+<p>Quelles sont les valeurs de <code>a</code> et <code>b</code> à la fin du programme suivant ?</p>
+<p><code>python
+a = 10
+b = 20
+a, b = (b, a)</code></p>
+<ul>
+<li>a) <code>a = 10</code> et <code>b = 10</code></li>
+<li>b) <code>a = 10</code> et <code>b = 20</code></li>
+<li>c) <code>a = 20</code> et <code>b = 10</code></li>
+<li>d) <code>a = 20</code> et <code>b = 20</code></li>
+</ul>
+<details open class="success">
+<summary>Réponse</summary>
+<p><strong>c) <code>a = 20</code> et <code>b = 10</code></strong></p>
+</details>
+</details>
+<hr />
+<details open class="question" open="open">
+<summary>Question 2</summary>
+<p>Quelles expressions parmi les suivantes ne sont pas des tuples Python ?</p>
+<ul>
+<li>a) <code>a = ('Bonjour', 42)</code></li>
+<li>b) <code>a, b = ('Bonjour', 42)</code></li>
+<li>c) <code>a = (10,)</code></li>
+<li>d) <code>a = ('John', (10, "Pique"))</code></li>
+<li>e) <code>a = ['Bonjour', 42]</code></li>
+<li>f) <code>a = (10)</code></li>
+<li>g) <code>a = {'Bonjour', 42}</code></li>
+<li>h) <code>a = ()</code></li>
+</ul>
+<details open class="success">
+<summary>Réponse</summary>
+<p><strong>b), e), f) et g)</strong></p>
+<ul>
+<li>b) est une affectation multiple, pas un tuple</li>
+<li>e) est un tableau (liste)</li>
+<li>f) est simplement l'entier 10 entre parenthèses</li>
+<li>g) est un ensemble (<code>set</code>)</li>
+</ul>
+<p>On peut vérifier avec ce programme Python :</p>
+<p>```python
+a, b = ('Bonjour', 42)</p>
+<p>expressions = {
+    "a) a = ('Bonjour', 42)":         ('Bonjour', 42),
+    "b) a, b = ('Bonjour', 42)":      b,
+    "c) a = (10,)":                   (10,),
+    "d) a = ('John', (10, 'Pique'))": ('John', (10, "Pique")),
+    "e) a = ['Bonjour', 42]":         ['Bonjour', 42],
+    "f) a = (10)":                    (10),
+    "g) a = {'Bonjour', 42}":         {'Bonjour', 42},
+    "h) a = ()":                      (),
+}</p>
+<p>print(f"{'Expression':&lt;35} {'Valeur':&lt;25} {'Type':&lt;10} {'Tuple ?'}")
+print("-" * 85)
+for desc, val in expressions.items():
+    est_tuple = "✅ OUI" if isinstance(val, tuple) else "❌ NON"
+    print(f"{desc:&lt;35} {str(val):&lt;25} {type(val).<strong>name</strong>:&lt;10} {est_tuple}")
+```</p>
+</details>
+</details>
+<hr />
+<details open class="question" open="open">
+<summary>Question 3</summary>
+<p>Quelle est la valeur de <code>a</code> à la fin du programme suivant ?</p>
+<p><code>python
+x, y = ((12, "31"), [False])
+(u, v) = x
+a = (v)</code></p>
+<ul>
+<li>a) <code>(u, "31")</code></li>
+<li>b) <code>(12,)</code></li>
+<li>c) <code>False</code></li>
+<li>d) <code>"31"</code></li>
+</ul>
+<details open class="success">
+<summary>Réponse</summary>
+<p><strong>d) <code>"31"</code></strong></p>
+</details>
+</details>
+<hr />
+<details open class="question" open="open">
+<summary>Question 4</summary>
+<p>Comment accéder sans erreur au 5e élément d'un tableau <code>t</code> dont on ne connaît pas encore la taille ?</p>
+<ul>
+<li>a) <code>a = t[5]</code></li>
+<li>b) <code>if len(t) &gt; 4: a = t[4]</code></li>
+<li>c) <code>if len(t) &gt;= 5: a = t[4]</code></li>
+<li>d) <code>if len(t) &gt; 4: a = t[5]</code></li>
+<li>e) <code>if len(t) == 5: a = t[4]</code></li>
+<li>f) <code>a = t[4]</code></li>
+</ul>
+<details open class="success">
+<summary>Réponse</summary>
+<p><strong>b) et c)</strong></p>
+<p>Le 5e élément est à l'indice 4. Il faut vérifier que le tableau contient au moins 5 éléments (<code>len(t) &gt; 4</code> ou <code>len(t) &gt;= 5</code>), puis accéder à <code>t[4]</code>.</p>
+</details>
+</details>
+<hr />
+<details open class="question" open="open">
+<summary>Question 5</summary>
+<p>Quelle instruction affiche le premier et le dernier éléments du tableau <code>t</code> ?</p>
+<ul>
+<li>a) <code>print(t[0], t[len(t)])</code></li>
+<li>b) <code>print(t[0], t[len(t)-1])</code></li>
+<li>c) <code>print(t[1], t[len(t)-1])</code></li>
+<li>d) <code>print(t[1], t[len(t)])</code></li>
+</ul>
+<details open class="success">
+<summary>Réponse</summary>
+<p><strong>b) <code>print(t[0], t[len(t)-1])</code></strong></p>
+<p>Le premier élément est à l'indice 0, et le dernier à l'indice <code>len(t)-1</code>.</p>
+</details>
+</details>
+<hr />
+<details open class="question" open="open">
+<summary>Question 6</summary>
+<p>Qu'affiche le programme suivant ?</p>
+<p><code>python
+t = ["un", "trois", "deux"]
+print(t[1], t[2])</code></p>
+<ul>
+<li>a) un deux</li>
+<li>b) un trois</li>
+<li>c) deux trois</li>
+<li>d) trois deux</li>
+</ul>
+<details open class="success">
+<summary>Réponse</summary>
+<p><strong>d) trois deux</strong></p>
+<p><code>t[1]</code> vaut <code>"trois"</code> et <code>t[2]</code> vaut <code>"deux"</code>.</p>
+</details>
+</details>
+<hr />
+<details open class="question" open="open">
+<summary>Question 7</summary>
+<p>Qu'affiche le programme suivant ?</p>
+<p><code>python
+d = {1:"un", 3:"trois", 2:"deux"}
+print(d[1], d[2])</code></p>
+<ul>
+<li>a) un deux</li>
+<li>b) un trois</li>
+<li>c) deux trois</li>
+<li>d) trois deux</li>
+</ul>
+<details open class="success">
+<summary>Réponse</summary>
+<p><strong>a) un deux</strong></p>
+<p><code>d[1]</code> vaut <code>"un"</code> et <code>d[2]</code> vaut <code>"deux"</code>.</p>
+</details>
+</details>
+<hr />
+<details open class="question" open="open">
+<summary>Question 8</summary>
+<p>Quelle(s) expression(s) a (ont) pour valeur <code>('1', 1)</code> ?</p>
+<p><code>python
+v = [{'1': 0, '2': 1},
+     {'2': 2, '1': 1, '0': 0}]</code></p>
+<ul>
+<li>a) <code>v[1]['1']</code></li>
+<li>b) <code>('1', v[1]['1'])</code></li>
+<li>c) <code>(v[0]['1'], v[1]['1'])</code></li>
+<li>d) <code>(v[0][0], v[1][1])</code></li>
+</ul>
+<details open class="success">
+<summary>Réponse</summary>
+<p><strong>b) <code>('1', v[1]['1'])</code></strong></p>
+<p><code>v[1]['1']</code> vaut <code>1</code>, donc <code>('1', v[1]['1'])</code> vaut bien <code>('1', 1)</code>.</p>
+</details>
+</details>
+<hr />
+<details open class="question" open="open">
+<summary>Question 9</summary>
+<p>Quelle est la valeur de <code>a[1]</code> à l'issue de l'exécution du programme suivant ?</p>
+<p><code>python
+a = [10, 20, 30]
+b = a
+b[1] = 2
+a = a.copy()</code></p>
+<ul>
+<li>a) 10</li>
+<li>b) 20</li>
+<li>c) 30</li>
+<li>d) 2</li>
+</ul>
+<details open class="success">
+<summary>Réponse</summary>
+<p><strong>d) 2</strong></p>
+<p><code>b = a</code> crée un alias : <code>b</code> et <code>a</code> référencent le même tableau. La modification <code>b[1] = 2</code> change donc aussi <code>a[1]</code>. Le <code>a.copy()</code> final crée une copie, mais <code>a[1]</code> vaut déjà <code>2</code> à ce stade.</p>
+</details>
+</details></body></html>
