@@ -4,8 +4,7 @@ Bienvenue dans le cours de mathématiques de terminale.
 ## Cahier de texte
 
 
-
-## vendredi 04 Décembre : Fin Partie B
+## Du 4 au vendredi 11 Décembre : Fin Partie B et Exercice Bilan Partie B 
 
 ## jeudi 03 Décembre : Eval CH5_Géométrie Partie A avec Bonus Partie B puis cours Partie B
 
