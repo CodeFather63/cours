@@ -3,9 +3,11 @@ Bienvenue dans le cours de mathématiques de terminale.
 
 ## Cahier de texte
 
+### jeudi 17 Décembre : Entrainements Trigo 
+
+### mercredi 16 Décembre : Trigo cosinus et sinus
 
 ### mardi 15 Décembre : DS commun première Spé Maths
-
 
 
 ### mardi 24 Novembre : Fin de la représentation graphique et Optimisation

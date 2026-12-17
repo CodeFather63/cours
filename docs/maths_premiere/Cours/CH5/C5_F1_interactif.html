@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapitre 5 – Fiche 1 : repérage sur le cercle trigonométrique (interactif)</title>
+<style>
+  :root{--vert:#1b8a3a;--rouge:#d6322b;--bleu:#1f5fa8;--gris:#666;--fond:#f6f8fb;--cadre:#cfd8e3;}
+  *{box-sizing:border-box}
+  body{font-family:Georgia,"Times New Roman",serif;margin:0;background:var(--fond);color:#1c1c1c}
+  header{background:#0b5d75;color:#fff;padding:14px 22px}
+  header h1{margin:0;font-size:1.25rem;font-weight:600}
+  header p{margin:4px 0 0;font-size:.9rem;opacity:.9}
+  nav{display:flex;gap:6px;padding:10px 22px 0;flex-wrap:wrap}
+  nav button{font:inherit;font-size:.95rem;padding:8px 14px;border:1px solid var(--cadre);border-bottom:none;border-radius:8px 8px 0 0;background:#e4eaf2;cursor:pointer}
+  nav button.on{background:#fff;font-weight:700;color:#0b5d75}
+  main{background:#fff;border:1px solid var(--cadre);margin:0 22px 22px;padding:16px;border-radius:0 8px 8px 8px}
+  section{display:none}
+  section.on{display:block}
+  .grille{display:grid;grid-template-columns:minmax(320px,1.15fr) minmax(300px,1fr);gap:20px;align-items:start}
+  @media(max-width:860px){.grille{grid-template-columns:1fr}}
+  svg{width:100%;height:auto;background:#fff;border:1px solid var(--cadre);border-radius:6px}
+  .ctrl{margin:0 0 14px}
+  .ctrl label{display:block;font-weight:700;margin-bottom:4px}
+  .ctrl input[type=range]{width:100%}
+  .val{font-family:Consolas,monospace;color:var(--bleu)}
+  .boutons{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+  .boutons button,.btn{font:inherit;font-size:.9rem;padding:4px 10px;border:1px solid var(--cadre);border-radius:6px;background:#f1f5fa;cursor:pointer}
+  .boutons button:hover,.btn:hover{background:#dfe8f3}
+  .res{background:var(--fond);border:1px solid var(--cadre);border-radius:6px;padding:10px 12px;line-height:1.7}
+  .res b{color:#0b5d75}
+  .frac{display:inline-block;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+  .frac>span{display:block;padding:0 2px}
+  .frac>span:first-child{border-bottom:1px solid currentColor}
+  .pos{color:var(--vert);font-weight:700}
+  .neg{color:var(--rouge);font-weight:700}
+  .note{font-size:.88rem;color:var(--gris);margin-top:10px}
+  table{border-collapse:collapse;margin-top:8px;font-size:.92rem}
+  td,th{border:1px solid var(--cadre);padding:4px 8px;text-align:left}
+  th{background:#eef3f9}
+  .tick text,svg text{font-family:Georgia,serif}
+</style>
+</head>
+<body>
+<header>
+  <h1>Chapitre 5 – Trigonométrie – Fiche 1 : repérage sur le cercle trigonométrique et radian</h1>
+  <p>Visualisations interactives : longueur d'arc, enroulement de la droite des réels, plusieurs tours.</p>
+</header>
+<nav>
+  <button data-t="t1" class="on">1. Longueur d'arc et angle</button>
+  <button data-t="t2">2. Enroulement de la droite</button>
+  <button data-t="t3">3. Plusieurs tours, point-image</button>
+</nav>
+<main>
+
+<!-- ======================= ONGLET 1 ======================= -->
+<section id="t1" class="on">
+  <div class="grille">
+    <svg id="svg1" viewBox="0 0 440 440" role="img" aria-label="Arc de cercle"></svg>
+    <div>
+      <div class="ctrl">
+        <label>Angle au centre <span class="val" id="a1v"></span></label>
+        <input type="range" id="alpha" min="0" max="360" step="1" value="60">
+        <div class="boutons" id="snaps"></div>
+      </div>
+      <div class="ctrl">
+        <label>Rayon du cercle <span class="val" id="r1v"></span></label>
+        <input type="range" id="R" min="1" max="10" step="0.5" value="5">
+        <div class="boutons"><button id="r1btn">Rayon 1 (cercle trigonométrique)</button></div>
+      </div>
+      <div class="res" id="res1"></div>
+      <p class="note">Le cercle est dessiné à taille fixe ; seuls les nombres changent avec le rayon. Avec un rayon de 1, la longueur de l'arc est égale à la mesure de l'angle en radian : c'est la définition du radian.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ONGLET 2 ======================= -->
+<section id="t2">
+  <div class="grille">
+    <svg id="svg2" viewBox="0 0 600 600" role="img" aria-label="Enroulement de la droite des réels"></svg>
+    <div>
+      <div class="ctrl">
+        <label>Enroulement <span class="val" id="u2v"></span></label>
+        <input type="range" id="u2" min="0" max="1000" step="1" value="0">
+        <div class="boutons">
+          <button id="play2">▶ Animer</button>
+          <button id="reset2">⟲ Remettre la droite</button>
+        </div>
+      </div>
+      <div class="ctrl">
+        <label>Longueur de droite à enrouler</label>
+        <div class="boutons" id="Lbtns"></div>
+      </div>
+      <div class="ctrl">
+        <label><input type="checkbox" id="showNeg" checked> Enrouler aussi les nombres négatifs (dans le sens indirect)</label>
+        <label><input type="checkbox" id="showAll" checked> Afficher les graduations (multiples de <span class="frac"><span>π</span><span>2</span></span>)</label>
+      </div>
+      <div class="res" id="res2"></div>
+      <p class="note">La droite, graduée comme la droite des réels, est tangente au cercle en I. On l'enroule : les nombres positifs <span class="pos">(en vert)</span> dans le sens direct, les nombres négatifs <span class="neg">(en rouge)</span> dans le sens indirect. Quand il y a plusieurs tours, le fil est dessiné en spirale légère pour que chaque tour reste visible.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ONGLET 3 ======================= -->
+<section id="t3">
+  <div class="grille">
+    <svg id="svg3" viewBox="0 0 520 520" role="img" aria-label="Point-image d'un réel"></svg>
+    <div>
+      <div class="ctrl">
+        <label>Le réel x = <span class="val" id="x3v"></span></label>
+        <input type="range" id="x3" min="-96" max="96" step="1" value="25">
+        <div class="boutons" id="x3snaps"></div>
+        <div class="note">Le curseur avance de <span class="frac"><span>π</span><span>12</span></span> en <span class="frac"><span>π</span><span>12</span></span>.</div>
+      </div>
+      <div class="res" id="res3"></div>
+      <div class="ctrl" style="margin-top:14px">
+        <label><input type="checkbox" id="cmp"> Comparer avec un second réel <i>y</i></label>
+        <div id="cmpbox" style="display:none">
+          <label>Le réel y = <span class="val" id="y3v"></span></label>
+          <input type="range" id="y3" min="-96" max="96" step="1" value="1">
+          <div class="res" id="res3b" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+const PI = Math.PI;
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, s, opt){
+  opt = opt || {};
+  const t = el("text", {x:x, y:y, "text-anchor":opt.anchor||"middle", "font-size":opt.size||15,
+    fill:opt.fill||"#222", "font-style":opt.style||"normal", "font-weight":opt.weight||"normal"}, parent);
+  t.textContent = s;
+  return t;
+}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a;}
+function dec(x,n){ return x.toFixed(n).replace(".",",").replace("-","−"); }
+function fracHTML(num, den){ return '<span class="frac"><span>'+num+'</span><span>'+den+'</span></span>'; }
+// n/d × π  -> texte (pour SVG) et HTML
+function piTxt(n,d){
+  if(n===0) return "0";
+  const g=gcd(n,d); n/=g; d/=g;
+  const s = n<0 ? "−" : ""; const a=Math.abs(n);
+  const num = a===1 ? "π" : a+"π";
+  return d===1 ? s+num : s+num+"/"+d;
+}
+function piHTML(n,d){
+  if(n===0) return "0";
+  const g=gcd(n,d); n/=g; d/=g;
+  const s = n<0 ? "−" : ""; const a=Math.abs(n);
+  const num = a===1 ? "π" : a+"π";
+  return d===1 ? s+num : s+fracHTML(num,d);
+}
+function cercleBase(svg, cx, cy, S, withLabels){
+  el("circle",{cx:cx,cy:cy,r:S,fill:"none",stroke:"#222","stroke-width":1.6},svg);
+  el("line",{x1:cx-S-28,y1:cy,x2:cx+S+28,y2:cy,stroke:"#333","stroke-width":1},svg);
+  el("line",{x1:cx,y1:cy+S+28,x2:cx,y2:cy-S-28,stroke:"#333","stroke-width":1},svg);
+  if(withLabels){
+    txt(svg,cx+S+14,cy+17,"I",{style:"italic"});
+    txt(svg,cx+20,cy-S-8,"J",{style:"italic"});
+    txt(svg,cx-S-12,cy+17,"I′",{style:"italic"});
+    txt(svg,cx+20,cy+S+20,"J′",{style:"italic"});
+    txt(svg,cx-9,cy+16,"O",{style:"italic"});
+  }
+}
+function croix(svg,x,y,c,r){ r=r||5;
+  el("line",{x1:x-r,y1:y,x2:x+r,y2:y,stroke:c||"#222","stroke-width":2},svg);
+  el("line",{x1:x,y1:y-r,x2:x,y2:y+r,stroke:c||"#222","stroke-width":2},svg);
+}
+
+/* ---------- navigation par onglets ---------- */
+document.querySelectorAll("nav button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+    document.querySelectorAll("main section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t));
+    if(b.dataset.t!=="t2") stopAnim();
+  });
+});
+
+/* =========================================================
+   ONGLET 1 : longueur d'arc
+   ========================================================= */
+(function(){
+  const svg=document.getElementById("svg1");
+  const cx=220, cy=220, S=150;
+  const alpha=document.getElementById("alpha"), Rr=document.getElementById("R");
+  const snaps=[30,45,60,90,120,135,150,180,270,360];
+  const sn=document.getElementById("snaps");
+  snaps.forEach(a=>{const b=document.createElement("button");b.textContent=a+"°";
+    b.onclick=()=>{alpha.value=a;draw();};sn.appendChild(b);});
+  document.getElementById("r1btn").onclick=()=>{Rr.value=1;draw();};
+  alpha.oninput=draw; Rr.oninput=draw;
+
+  function P(a,r){return [cx+r*S*Math.cos(a), cy-r*S*Math.sin(a)];}
+  function arcPath(a0,a1,r){
+    const [x0,y0]=P(a0,r), [x1,y1]=P(a1,r);
+    const large=(a1-a0)>PI?1:0;
+    return "M"+x0+" "+y0+" A"+(r*S)+" "+(r*S)+" 0 "+large+" 0 "+x1+" "+y1;
+  }
+  function draw(){
+    const deg=+alpha.value, R=+Rr.value, a=deg*PI/180;
+    svg.innerHTML="";
+    // secteur
+    if(deg>0 && deg<360){
+      const [x1,y1]=P(a,1);
+      el("path",{d:"M"+cx+" "+cy+" L"+(cx+S)+" "+cy+" A"+S+" "+S+" 0 "+(deg>180?1:0)+" 0 "+x1+" "+y1+" Z",
+        fill:"rgba(214,50,43,.08)",stroke:"none"},svg);
+    } else if(deg===360){
+      el("circle",{cx:cx,cy:cy,r:S,fill:"rgba(214,50,43,.08)"},svg);
+    }
+    cercleBase(svg,cx,cy,S,true);
+    // rayon OM et rayon R
+    if(deg>0){
+      const [mx,my]=P(a,1);
+      el("line",{x1:cx,y1:cy,x2:mx,y2:my,stroke:"#333","stroke-width":1.4},svg);
+      // arc
+      if(deg===360) el("circle",{cx:cx,cy:cy,r:S,fill:"none",stroke:"#d6322b","stroke-width":5},svg);
+      else el("path",{d:arcPath(0,a,1),fill:"none",stroke:"#d6322b","stroke-width":5,"stroke-linecap":"butt"},svg);
+      // angle
+      const ra=0.25;
+      if(deg<360) el("path",{d:arcPath(0,a,ra),fill:"none",stroke:"#1f5fa8","stroke-width":2},svg);
+      else el("circle",{cx:cx,cy:cy,r:ra*S,fill:"none",stroke:"#1f5fa8","stroke-width":2},svg);
+      const ma=(deg===360?PI/4:a/2);
+      const [tx,ty]=P(ma,0.38);
+      txt(svg,tx,ty+5,"α",{fill:"#1f5fa8",size:20,style:"italic"});
+      croix(svg,mx,my,"#222",6);
+      if(deg<360){const [lx,ly]=P(a,1.12); txt(svg,lx,ly+5,"M",{style:"italic",size:17});}
+    }
+    // étiquette rayon
+    txt(svg,cx+S*0.52,cy+19,"R",{style:"italic",fill:"#555",size:16});
+    // résultats
+    document.getElementById("a1v").textContent=deg+"°";
+    document.getElementById("r1v").textContent=dec(R,1).replace(",0","")+" cm";
+    // radian exact
+    const g=gcd(deg,180)||180; const p=deg/g, q=180/g;
+    const radExact = deg===0 ? "0" : piHTML(p,q);
+    const radDec = a;
+    // longueur exacte : R2=2R entier
+    const R2=Math.round(2*R);
+    const lExact = deg===0 ? "0" : piHTML(R2*p, 2*q);
+    const l = R*a;
+    const prop = deg/360;
+    document.getElementById("res1").innerHTML =
+      '<b>Angle</b> : α = '+deg+'° = '+radExact+' rad ≈ '+dec(radDec,3)+' rad<br>'+
+      '<b>Proportion du cercle</b> : '+deg+'/360 ≈ '+dec(prop*100,1)+' % du tour<br>'+
+      '<b>Longueur de l\'arc</b> :<br>'+
+      '&nbsp;&nbsp;ℓ = R × α = '+dec(R,1).replace(",0","")+' × '+radExact+' = '+lExact+' cm ≈ <b>'+dec(l,2)+' cm</b><br>'+
+      '<b>Par proportionnalité</b> : ℓ = 2πR × '+fracHTML(deg,360)+' ≈ '+dec(2*PI*R,2)+' × '+dec(prop,3)+' ≈ '+dec(l,2)+' cm';
+  }
+  draw();
+})();
+
+/* =========================================================
+   ONGLET 2 : enroulement de la droite
+   ========================================================= */
+let animTimer=null;
+function stopAnim(){ if(animTimer){cancelAnimationFrame(animTimer);animTimer=null;document.getElementById("play2").textContent="▶ Animer";} }
+(function(){
+  const svg=document.getElementById("svg2");
+  const cx=300, cy=300, S=112, CL=1.35;       // CL : longueur du fil droit tracée
+  let L=2*PI;                                // longueur totale enroulée (par côté)
+  const u2=document.getElementById("u2");
+  const lb=document.getElementById("Lbtns");
+  [[1,"1 tour (2π)"],[2,"2 tours (4π)"],[3,"3 tours (6π)"]].forEach(([k,t])=>{
+    const b=document.createElement("button"); b.textContent=t; b.onclick=()=>{L=k*2*PI;draw();}; lb.appendChild(b);
+  });
+  u2.oninput=()=>{stopAnim();draw();};
+  document.getElementById("showNeg").onchange=draw;
+  document.getElementById("showAll").onchange=draw;
+  document.getElementById("reset2").onclick=()=>{stopAnim();u2.value=0;draw();};
+  document.getElementById("play2").onclick=()=>{
+    if(animTimer){stopAnim();return;}
+    if(+u2.value>=1000) u2.value=0;
+    document.getElementById("play2").textContent="⏸ Pause";
+    let last=performance.now();
+    const step=(t)=>{
+      const dt=t-last; last=t;
+      let v=+u2.value + dt/ (2200*L/(2*PI)) *1000 ;   // durée ∝ nombre de tours
+      if(v>=1000){v=1000;u2.value=v;draw();animTimer=null;document.getElementById("play2").textContent="▶ Animer";return;}
+      u2.value=v; draw(); animTimer=requestAnimationFrame(step);
+    };
+    animTimer=requestAnimationFrame(step);
+  };
+  // point du fil de paramètre s (longueur depuis I), enroulé sur w, côté sg (+1/−1)
+  function rad(s,sg){ return 1+0.045*Math.floor(Math.max(s-1e-9,0)/(2*PI)) + (sg<0?-0.022:0); }
+  function pt(s,w,sg){
+    if(s<=w+1e-12){ const r=rad(s,sg); const th=sg*s; return [cx+r*S*Math.cos(th), cy-r*S*Math.sin(th), true]; }
+    const r=rad(w,sg), th=sg*w;
+    const bx=r*Math.cos(th), by=r*Math.sin(th);
+    const tx=sg*(-Math.sin(th)), ty=sg*Math.cos(th);
+    return [cx+(bx+(s-w)*tx)*S, cy-(by+(s-w)*ty)*S, false];
+  }
+  function draw(){
+    const u=+u2.value/1000, w=u*L;
+    document.getElementById("u2v").textContent=Math.round(u*100)+" %";
+    svg.innerHTML="";
+    cercleBase(svg,cx,cy,S,true);
+    const sides = document.getElementById("showNeg").checked ? [1,-1] : [1];
+    const showTicks=document.getElementById("showAll").checked;
+    sides.forEach(sg=>{
+      const col = sg>0 ? "#1b8a3a" : "#d6322b";
+      // tracé du fil : partie enroulée puis partie droite
+      let d="", first=true;
+      const n=Math.max(2,Math.ceil(w/0.05));
+      for(let i=0;i<=n;i++){
+        const s=w*i/n; const p=pt(s,w,sg);
+        d+=(first?"M":"L")+p[0].toFixed(1)+" "+p[1].toFixed(1)+" "; first=false;
+      }
+      const sEnd=Math.min(L,w+CL);
+      const pa=pt(w,w,sg), pb=pt(sEnd,w,sg);
+      if(w<L-1e-9){
+        d+="L"+pb[0].toFixed(1)+" "+pb[1].toFixed(1);
+      }
+      el("path",{d:d||("M"+pa[0]+" "+pa[1]),fill:"none",stroke:col,"stroke-width":3,"stroke-linejoin":"round","stroke-linecap":"round"},svg);
+      if(w<L-1e-9 && sEnd<L-1e-9){ // indique que la droite continue
+        const dx=pb[0]-pa[0], dy=pb[1]-pa[1], nn=Math.hypot(dx,dy)||1;
+        const ex=pb[0]+dx/nn*16, ey=pb[1]+dy/nn*16;
+        el("line",{x1:pb[0],y1:pb[1],x2:ex,y2:ey,stroke:col,"stroke-width":2,"stroke-dasharray":"3 4"},svg);
+      }
+      // graduations
+      if(showTicks){
+        for(let m=1; m*PI/2<=L+1e-9; m++){
+          const s=m*PI/2;
+          if(s>w+CL+1e-9) continue;
+          const p=pt(s,w,sg), on=p[2];
+          el("circle",{cx:p[0],cy:p[1],r:3.6,fill:"#fff",stroke:col,"stroke-width":2},svg);
+          // décalage de l'étiquette
+          let lx,ly;
+          if(on){ const kk=Math.floor(Math.max(s-1e-9,0)/(2*PI)); const th=sg*s; const horiz=Math.abs(Math.cos(th))>Math.abs(Math.sin(th));
+            const r=rad(s,sg)+sg*(0.2+(horiz?0.02:0.14)*kk); lx=cx+r*S*Math.cos(th); ly=cy-r*S*Math.sin(th)+(horiz?(-sg*kk*14):0); }
+          else { const th=sg*w; const nx=Math.cos(th), ny=Math.sin(th);   // normale sortante
+                 lx=p[0]+nx*17; ly=p[1]-ny*17; }
+          txt(svg,lx,ly+5,(sg<0?"−":"")+piTxt(m,2).replace("−",""),{fill:col,size:13,weight:"bold"});
+        }
+      }
+    });
+    // le 0
+    el("circle",{cx:cx+S,cy:cy,r:4.5,fill:"#222"},svg);
+    // résultats
+    let html='';
+    if(u<0.001) html='La droite est <b>tangente au cercle en I</b>, graduée comme la droite des réels : le 0 est en I.';
+    else if(u>0.999) html='Tout le fil est enroulé : <b>chaque réel est maintenant sur le cercle</b>. Son point-image est le point du cercle où il se trouve.';
+    else html='Longueur enroulée : <span class="pos">'+piHTML(Math.round(w/(PI/12)),12)+' ≈ '+dec(w,2)+'</span> '+
+              (document.getElementById("showNeg").checked?'(et <span class="neg">−'+piHTML(Math.round(w/(PI/12)),12)+'</span> de l\'autre côté)':'');
+    // tableau récapitulatif
+    const K=Math.round(L/(2*PI));
+    const lis=(k0,k1)=>{ // points d'abscisses k*π/2 pour m ≡ k0 (mod 4)
+      const pos=[],neg=[];
+      for(let m=0;m*PI/2<=L+1e-9;m++){ if(m%4===k0){ pos.push(m===0?"0":piHTML(m,2)); } }
+      for(let m=1;m*PI/2<=L+1e-9;m++){ if((-m%4+4)%4===k0){ neg.push(piHTML(-m,2)); } }
+      return pos.concat(document.getElementById("showNeg").checked?neg:[]).map(s=>'<span>'+s+'</span>').join(' ; ');
+    };
+    html+='<table><tr><th>Point</th><th>Réels dont c\'est le point-image (|x| ≤ '+K*2+'π)</th></tr>'+
+      '<tr><td>I</td><td>'+lis(0)+'</td></tr>'+
+      '<tr><td>J</td><td>'+lis(1)+'</td></tr>'+
+      '<tr><td>I′</td><td>'+lis(2)+'</td></tr>'+
+      '<tr><td>J′</td><td>'+lis(3)+'</td></tr></table>';
+    document.getElementById("res2").innerHTML=html;
+  }
+  draw();
+})();
+
+/* =========================================================
+   ONGLET 3 : plusieurs tours
+   ========================================================= */
+(function(){
+  const svg=document.getElementById("svg3");
+  const cx=260, cy=260, S=150;
+  const x3=document.getElementById("x3"), y3=document.getElementById("y3"), cmp=document.getElementById("cmp");
+  const sn=document.getElementById("x3snaps");
+  [[0,"0"],[6,"π/2"],[12,"π"],[24,"2π"],[-12,"−π"],[25,"25π/12"],[48,"4π"],[-30,"−5π/2"]].forEach(([n,t])=>{
+    const b=document.createElement("button"); b.textContent=t; b.onclick=()=>{x3.value=n;draw();}; sn.appendChild(b);
+  });
+  x3.oninput=draw; y3.oninput=draw;
+  cmp.onchange=()=>{document.getElementById("cmpbox").style.display=cmp.checked?"block":"none";draw();};
+
+  // valeurs exactes de cos et sin pour les angles remarquables (en degrés, 0 à 180)
+  const C={0:"1",30:"√3/2",45:"√2/2",60:"1/2",90:"0",120:"−1/2",135:"−√2/2",150:"−√3/2",180:"−1"};
+  const Sx={0:"0",30:"1/2",45:"√2/2",60:"√3/2",90:"1",120:"√3/2",135:"√2/2",150:"1/2",180:"0"};
+  function exact(deg){ // deg entier dans ]−180;180]
+    const a=Math.abs(deg); if(!(a in C)) return null;
+    let s=Sx[a]; if(deg<0 && s!=="0") s="−"+s;
+    return [C[a],s];
+  }
+  function principal(n){ // n·π/12, renvoie [r,k] avec n = r + 24k et r dans ]−12;12]
+    let r=((n%24)+24)%24; if(r>12) r-=24;
+    return [r,(n-r)/24];
+  }
+  function P(a,r){return [cx+r*S*Math.cos(a), cy-r*S*Math.sin(a)];}
+  function drawSpiral(n,col){
+    if(n===0) return;
+    const sg=n>0?1:-1, tot=Math.abs(n)*PI/12;
+    let d="",first=true;
+    const steps=Math.max(2,Math.ceil(tot/0.04));
+    for(let i=0;i<=steps;i++){
+      const s=tot*i/steps, r=1+0.04*Math.floor(Math.max(s-1e-9,0)/(2*PI));
+      const th=sg*s; const p=P(th,r);
+      d+=(first?"M":"L")+p[0].toFixed(1)+" "+p[1].toFixed(1)+" "; first=false;
+    }
+    el("path",{d:d,fill:"none",stroke:col,"stroke-width":2.6,"stroke-linecap":"round","stroke-linejoin":"round",opacity:.85},svg);
+    // flèche au bout
+    const th=sg*tot, r=1+0.04*Math.floor(Math.max(tot-1e-9,0)/(2*PI));
+    const e=P(th,r), tg=[-sg*Math.sin(th), -(sg*Math.cos(th))]; // tangente en coord. écran
+    const nx=tg[0], ny=tg[1], nn=Math.hypot(nx,ny);
+    const ux=nx/nn, uy=ny/nn;
+    const a1=[e[0]-ux*10-uy*5, e[1]-uy*10+ux*5], a2=[e[0]-ux*10+uy*5, e[1]-uy*10-ux*5];
+    el("polygon",{points:e.join(",")+" "+a1.join(",")+" "+a2.join(","),fill:col},svg);
+  }
+  function infoPoint(n,nom){
+    const [r,k]=principal(n);
+    const ex=exact(r*15);
+    const a=(r*PI/12);
+    const ligne=`<b>Mesure principale</b> (dans ]−π ; π]) : α = ${r===0?"0":piHTML(r,12)} ≈ ${dec(a,3)}<br>`+
+      `<b>Décomposition</b> : ${nom} = α + k × 2π avec k = <b>${k}</b><br>`+
+      `<b>Point-image</b> : M(cos ${nom} ; sin ${nom}) = M(${ex?ex[0]:dec(Math.cos(a),4)} ; ${ex?ex[1]:dec(Math.sin(a),4)})`+(ex?`<br>&nbsp;&nbsp;≈ M(${dec(Math.cos(a),3)} ; ${dec(Math.sin(a),3)})`:"");
+    return ligne;
+  }
+  function tours(n){
+    const t=Math.abs(n)/24; const full=Math.floor(t+1e-9);
+    if(n===0) return "aucun tour";
+    const sens = n>0 ? "sens direct (inverse des aiguilles d'une montre)" : "sens indirect (celui des aiguilles d'une montre)";
+    const reste=Math.abs(n)-24*full;
+    return full+" tour"+(full>1?"s":"")+" complet"+(full>1?"s":"")+(reste?" + "+piHTML(reste,12):"")+" dans le "+sens;
+  }
+  function draw(){
+    svg.innerHTML="";
+    const n=+x3.value, m=+y3.value;
+    cercleBase(svg,cx,cy,S,true);
+    // graduations des multiples de π/6 et π/4
+    for(let k=0;k<24;k++){ const th=k*PI/12; const p=P(th,1), q=P(th,1.035); el("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:"#999","stroke-width":1},svg); }
+    drawSpiral(n, n>=0?"#1b8a3a":"#d6322b");
+    if(cmp.checked) drawSpiral(m,"#e08a00");
+    // points
+    const [r,k]=principal(n); const th=r*PI/12;
+    const M=P(th,1);
+    el("line",{x1:cx,y1:cy,x2:M[0],y2:M[1],stroke:"#1f5fa8","stroke-width":1.4,"stroke-dasharray":"4 3"},svg);
+    croix(svg,M[0],M[1],"#1f5fa8",7);
+    const Lb=P(th,1.15); txt(svg,Lb[0],Lb[1]+5,"M",{fill:"#1f5fa8",size:18,style:"italic"});
+    if(cmp.checked){
+      const [r2]=principal(m); const th2=r2*PI/12; const M2=P(th2,1);
+      croix(svg,M2[0],M2[1],"#e08a00",7);
+      const L2=P(th2,1.28); txt(svg,L2[0],L2[1]+5,"M′",{fill:"#e08a00",size:16,style:"italic"});
+    }
+    document.getElementById("x3v").innerHTML = (n===0?"0":piHTML(n,12))+" ≈ "+dec(n*PI/12,3);
+    document.getElementById("res3").innerHTML=
+      `<b>Parcours</b> : on part de I et on fait ${tours(n)}.<br>`+infoPoint(n,"x");
+    if(cmp.checked){
+      document.getElementById("y3v").innerHTML=(m===0?"0":piHTML(m,12))+" ≈ "+dec(m*PI/12,3);
+      const diff=n-m;
+      const same=(diff%24===0);
+      const q=diff/24;
+      document.getElementById("res3b").innerHTML=
+        `<b>x − y</b> = ${diff===0?"0":piHTML(diff,12)}  ;  <b>(x − y) / 2π</b> = ${Number.isInteger(q)?q:fracHTML(diff,24).replace(/<span>(-?\d+)<\/span><span>(\d+)<\/span>/,(a,b,c)=>{const g=gcd(+b,+c);return '<span>'+(+b/g)+'</span><span>'+(+c/g)+'</span>';})}<br>`+
+        (same? `<span class="pos">Ce quotient est un entier : x et y ont le même point-image.</span> (x = y + ${q}×2π)`
+              : `<span class="neg">Ce quotient n'est pas un entier : x et y n'ont pas le même point-image.</span>`);
+    }
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

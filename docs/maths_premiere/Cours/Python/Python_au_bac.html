@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python au bac – s'entraîner pas à pas</title>
+<style>
+:root{
+  --bleu:#1a4d73; --bleu-c:#e8f0f7; --vert:#2e7d32; --vert-c:#e7f4e8; --rouge:#b3261e; --rouge-c:#fbeaea;
+  --orange:#d9730d; --orange-c:#fdf1e4; --gris:#5f6b76; --fond:#f6f7f9; --carte:#fff; --ligne:#dde2e7;
+  --code:#0f1b26; --code-fond:#f4f6f8; --surl:#fff3b0;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fond);color:#1d2630;line-height:1.5}
+header{background:var(--bleu);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:1.2rem;margin:0;font-weight:700}
+header .sous{opacity:.85;font-size:.9rem}
+#etatPy{margin-left:auto;font-size:.85rem;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:12px}
+.barre{height:8px;background:rgba(255,255,255,.25);border-radius:4px;width:160px;overflow:hidden}
+.barre>div{height:100%;background:#8fd694;width:0}
+#app{display:flex;min-height:calc(100vh - 56px)}
+nav{width:260px;flex-shrink:0;background:var(--carte);border-right:1px solid var(--ligne);padding:12px}
+nav button.fiche{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 10px;border-radius:8px;cursor:pointer;font:inherit;color:inherit;margin-bottom:4px}
+nav button.fiche:hover{background:var(--bleu-c)}
+nav button.fiche.active{background:var(--bleu);color:#fff}
+nav .num{display:inline-block;width:24px;height:24px;border-radius:50%;background:var(--bleu-c);color:var(--bleu);text-align:center;font-weight:700;line-height:24px;margin-right:8px;font-size:.85rem}
+nav button.active .num{background:#fff}
+nav .compte{float:right;font-size:.8rem;opacity:.8;margin-top:2px}
+nav .aide{font-size:.82rem;color:var(--gris);margin-top:16px;padding:8px;border-top:1px solid var(--ligne)}
+main{flex:1;padding:18px 22px;max-width:980px}
+h2{color:var(--bleu);margin:4px 0 12px}
+.carte{background:var(--carte);border:1px solid var(--ligne);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.carte h3{margin:0 0 6px;font-size:1.05rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--bleu-c);color:var(--bleu)}
+.badge.bac{background:var(--orange-c);color:var(--orange)}
+.badge.ok{background:var(--vert-c);color:var(--vert)}
+.consigne{margin:4px 0 10px}
+.memo{background:var(--bleu-c);border-left:4px solid var(--bleu)}
+.memo details summary{cursor:pointer;font-weight:700;color:var(--bleu)}
+.erreur-freq{background:var(--orange-c);border-left:4px solid var(--orange);padding:8px 10px;border-radius:4px;margin:8px 0}
+.erreur-freq b:first-child{color:var(--orange)}
+pre.code{background:var(--code-fond);border:1px solid var(--ligne);border-radius:8px;padding:8px 0;margin:8px 0;overflow-x:auto;font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.92rem;color:var(--code)}
+pre.code .l{display:block;padding:0 12px 0 0;white-space:pre}
+pre.code .l.cur{background:var(--surl)}
+pre.code .no{display:inline-block;width:2.4em;text-align:right;color:#9aa5b1;margin-right:12px;user-select:none}
+.kw{color:#7b2fa8;font-weight:600}.fn{color:#1a5fb4}.nb{color:#b35900}.cm{color:#6a7f6a;font-style:italic}.st{color:#2e7d32}
+pre.code input.trou{font:inherit;border:1px dashed var(--bleu);background:#fff;border-radius:4px;padding:0 4px;min-width:3ch;color:var(--bleu)}
+pre.code input.trou.faux{border:2px solid var(--rouge);background:var(--rouge-c)}
+pre.code input.trou.juste{border:2px solid var(--vert);background:var(--vert-c)}
+textarea.editeur{width:100%;min-height:170px;font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.92rem;border:1px solid var(--ligne);border-radius:8px;padding:8px;background:var(--code-fond);tab-size:4;line-height:1.45}
+button.btn{font:inherit;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;background:var(--bleu);color:#fff;margin:4px 6px 4px 0}
+button.btn.sec{background:#fff;color:var(--bleu);border:1px solid var(--bleu)}
+button.btn:disabled{opacity:.45;cursor:default}
+.retour{margin-top:8px;padding:8px 10px;border-radius:6px;display:none}
+.retour.ok{display:block;background:var(--vert-c);color:#1b5e20}
+.retour.ko{display:block;background:var(--rouge-c);color:#7f1d1d}
+.retour.info{display:block;background:var(--bleu-c);color:var(--bleu)}
+table.etat{border-collapse:collapse;margin:8px 0}
+table.etat th,table.etat td{border:1px solid var(--ligne);padding:3px 8px;text-align:center;min-width:64px}
+table.etat th{background:var(--bleu-c);color:var(--bleu);font-weight:600}
+table.etat td.fixe{background:#eef1f4;font-weight:600}
+table.etat input{width:90px;font:inherit;text-align:center;border:1px solid #c7ced6;border-radius:4px;padding:2px}
+table.etat input.faux{border:2px solid var(--rouge);background:var(--rouge-c)}
+table.etat input.juste{border:2px solid var(--vert);background:var(--vert-c)}
+.q{margin:8px 0}.q input{font:inherit;width:140px;padding:2px 6px;border:1px solid #c7ced6;border-radius:4px}
+.choix label{display:block;padding:6px 10px;border:1px solid var(--ligne);border-radius:8px;margin:5px 0;cursor:pointer;font-family:inherit}
+.choix.cote{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}.choix.cote label{margin:0}
+.choix label:hover{background:var(--bleu-c)}
+.choix label.juste{border-color:var(--vert);background:var(--vert-c)}
+.choix label.faux{border-color:var(--rouge);background:var(--rouge-c)}
+.choix code,.consigne code,.memo code,.retour code,.explic code{background:#eef1f4;padding:0 4px;border-radius:3px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+.viewer{border:2px solid var(--bleu);border-radius:10px;padding:10px;margin-top:10px;background:#fbfdff}
+.viewer .ctrl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.viewer .ctrl .pos{margin-left:8px;color:var(--gris);font-size:.9rem}
+.viewer .grille{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+@media(max-width:760px){.viewer .grille{grid-template-columns:1fr}}
+.viewer .vars table{border-collapse:collapse;width:100%}
+.viewer .vars td,.viewer .vars th{border-bottom:1px solid var(--ligne);padding:3px 6px;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem}
+.viewer .vars th{font-family:inherit;color:var(--bleu)}
+.viewer .vars tr.chg td{background:var(--surl)}
+.viewer .histo{font-size:.85rem;color:var(--gris);font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
+.viewer .sortie{background:#10202e;color:#d8f3dc;border-radius:6px;padding:6px 8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem;min-height:1.6em;white-space:pre-wrap}
+.viewer .expl{font-size:.88rem;color:var(--gris);margin:4px 0 8px}
+.viewer .renvoi{background:var(--vert-c);color:#1b5e20;padding:4px 8px;border-radius:6px;margin-top:6px;font-weight:600}
+.explic{margin-top:8px;padding:8px 10px;border-left:4px solid var(--vert);background:var(--vert-c);display:none}
+.tests{font-size:.88rem;margin-top:6px}
+.tests div{font-family:ui-monospace,Menlo,Consolas,monospace}
+.tests .t-ok{color:var(--vert)}.tests .t-ko{color:var(--rouge)}
+#autotest{white-space:pre-wrap;font-family:monospace;font-size:.8rem;background:#fff;border:1px solid #ccc;padding:8px;display:none}
+@media(max-width:760px){
+  #app{flex-direction:column} nav{width:100%;border-right:0;border-bottom:1px solid var(--ligne);display:flex;flex-wrap:wrap;gap:4px}
+  nav button.fiche{width:auto;flex:1 1 45%} nav .aide{display:none} main{padding:12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Python au bac</h1><div class="sous">S'entraîner pas à pas – Fiches 1 à 9</div></div>
+  <div title="Exercices réussis"><div class="barre"><div id="barreProg"></div></div><div class="sous" id="txtProg"></div></div>
+  <div id="etatPy">⏳ Python se charge…</div>
+</header>
+<div id="app">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<pre id="autotest"></pre>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   OUTILS D'AFFICHAGE
+   ===================================================================== */
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+const MOTS=new Set(["def","return","for","in","while","if","elif","else","and","or","not","import","from","True","False","None","break"]);
+const FONCS=new Set(["range","print","len","abs","sqrt","exp","log","int","float","round","append","rand","random","sum","min","max"]);
+function hlLigne(l){
+  let out="",i=0;
+  while(i<l.length){
+    const c=l[i];
+    if(c==="#"){out+=`<span class="cm">${esc(l.slice(i))}</span>`;break;}
+    if(c==='"'||c==="'"){let j=l.indexOf(c,i+1);if(j<0)j=l.length-1;out+=`<span class="st">${esc(l.slice(i,j+1))}</span>`;i=j+1;continue;}
+    if(/[0-9]/.test(c)&&!/[A-Za-z_]/.test(l[i-1]||"")){let j=i;while(j<l.length&&/[0-9.]/.test(l[j]))j++;out+=`<span class="nb">${esc(l.slice(i,j))}</span>`;i=j;continue;}
+    if(/[A-Za-z_]/.test(c)){let j=i;while(j<l.length&&/[A-Za-z_0-9]/.test(l[j]))j++;const w=l.slice(i,j);
+      out+=MOTS.has(w)?`<span class="kw">${w}</span>`:FONCS.has(w)?`<span class="fn">${w}</span>`:esc(w);i=j;continue;}
+    out+=esc(c);i++;
+  }
+  return out;
+}
+function hl(code){return code.split("\n").map((l,k)=>`<span class="l"><span class="no">${k+1}</span>${hlLigne(l)}</span>`).join("");}
+function normal(s){return String(s).trim().toLowerCase().replace(/\s+/g,"").replace(/,/g,".");}
+function egal(a,b){
+  const x=normal(a),y=normal(b);
+  const vrais=["vrai","v","oui","true"],faux=["faux","f","non","false"];
+  if(vrais.includes(y))return vrais.includes(x);
+  if(faux.includes(y))return faux.includes(x);
+  // nombre de l'élève : décimal ou fraction (11/6) ; une valeur arrondie (1.8333) est acceptée
+  let nx=Number(x);const fr=x.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+  if(fr)nx=Number(fr[1])/Number(fr[2]);
+  const ny=Number(y);
+  if(x!==""&&!isNaN(nx)&&!isNaN(ny)){
+    let tol=1e-9*Math.max(1,Math.abs(ny));
+    const dec=(x.split(".")[1]||"").length;
+    if(!fr&&dec>=2&&(String(ny).split(".")[1]||"").length>dec)tol=Math.max(tol,0.51*Math.pow(10,-dec));
+    return Math.abs(nx-ny)<=tol;
+  }
+  return x===y;
+}
+
+/* =====================================================================
+   CONTENU : fiches et exercices (les numéros de fiche sont ceux du livret)
+   Types : pasapas, predire, qcm, completer, ecrire
+   ===================================================================== */
+const FICHES = [
+{ id:"f1", num:1, titre:"Affectation et tableau d'état",
+  memo:`<p><b>Le signe <code>=</code> n'est pas une égalité.</b> L'instruction <code>u = 2*u - 1</code> se lit « <i>u reçoit</i> 2u − 1 » : on calcule d'abord le membre de droite avec la valeur <b>actuelle</b> de <code>u</code>, puis on range le résultat dans <code>u</code>. L'ancienne valeur est perdue.</p>
+  <p><b>Le tableau d'état</b> : une colonne par variable, une ligne par instruction exécutée. On y note la valeur de chaque variable <i>après</i> l'instruction. C'est l'outil n°1 pour répondre à « que renvoie ce programme ? ».</p>
+  <div class="erreur-freq"><b>Erreur fréquente.</b> Deux affectations qui se suivent ne s'exécutent pas « en même temps » : la seconde utilise la valeur <b>déjà modifiée</b> par la première.</div>`,
+  exos:[
+  { id:"f1a", num:"Exemple", type:"pasapas", titre:"Regarder un programme s'exécuter",
+    consigne:"Clique sur <b>▶ Suivant</b> et observe la valeur des variables. La ligne surlignée est celle qui <b>va</b> être exécutée.",
+    code:"a = 3\nb = a + 2\na = 2 * a\na = a + b\nprint(a, b)" },
+  { id:"f1b", num:"1.1", type:"predire", titre:"Prédire les valeurs",
+    consigne:"Complète le tableau : valeur de <code>u</code> après chaque ligne. Vérifie, puis regarde l'exécution pas à pas.",
+    code:"u = 5\nu = 2 * u - 1\nu = 2 * u - 1\nu = u + 10",
+    colonnes:["après la ligne","u"], fixes:[0], lignes:[[1,5],[2,9],[3,17],[4,27]] },
+  { id:"f1c", num:"1.2", type:"predire", titre:"Échanger deux variables ?",
+    consigne:"On veut échanger les valeurs de <code>a</code> et <code>b</code>. Complète le tableau.",
+    code:"a = 4\nb = 7\na = b\nb = a",
+    colonnes:["après la ligne","a","b"], fixes:[0], lignes:[[2,4,7],[3,7,7],[4,7,7]],
+    question:{texte:"Valeur finale de <code>b</code> :", reponse:"7"},
+    explication:"Les deux variables valent 7 : la ligne 3 a écrasé la valeur 4 de <code>a</code> avant que la ligne 4 ne la recopie. Pour échanger, il faut une variable auxiliaire : <code>c = a</code>, <code>a = b</code>, <code>b = c</code>." },
+  { id:"f1f", num:"1.3", type:"predire", titre:"Lire un programme",
+    consigne:"Complète le tableau : valeurs de <code>x</code> et de <code>y</code> après chaque ligne.",
+    code:"x = 2\ny = x**2\nx = x + y\ny = y - x",
+    colonnes:["après la ligne","x","y"], fixes:[0], lignes:[[2,2,4],[3,6,4],[4,6,-2]],
+    explication:"Ligne 3 : x reçoit 2 + 4 = 6. Ligne 4 : y reçoit 4 − 6 = −2, avec la <b>nouvelle</b> valeur de x." },
+  { id:"f1d", num:"1.4", partie:"question 2", type:"qcm", titre:"Deux suites liées", source:"D'après Bac Asie 2025",
+    consigne:"On a <i>u</i><sub>0</sub> = 30, <i>w</i><sub>0</sub> = 45 et, pour tout <i>n</i> : <i>u</i><sub>n+1</sub> = <i>u</i><sub>n</sub>/2 + 10 et <i>w</i><sub>n+1</sub> = <i>w</i><sub>n</sub>/2 + <i>u</i><sub>n</sub>/2 + 7. Donc <i>w</i><sub>1</sub> = 22,5 + 15 + 7 = 44,5. Que renvoie <code>suite(1)</code> ?",
+    code:"def suite(n):\n    u = 30\n    w = 45\n    for i in range(n):\n        u = u/2 + 10\n        w = w/2 + u/2 + 7\n    return w",
+    appel:"suite(1)",
+    choix:["<code>44.5</code>","<code>42.0</code>","<code>25.0</code>"], bonne:1,
+    explication:"La ligne 5 change <code>u</code> en 25 <b>avant</b> que la ligne 6 ne l'utilise : <code>w</code> = 22,5 + 12,5 + 7 = 42. Le programme utilise <i>u</i><sub>1</sub> au lieu de <i>u</i><sub>0</sub>." },
+  { id:"f1e", num:"1.4", partie:"question 3", type:"ecrire", titre:"Deux suites liées", source:"D'après Bac Asie 2025",
+    consigne:"Modifie la fonction pour que <code>suite(n)</code> renvoie bien <i>w</i><sub>n</sub> (avec <code>suite(1)</code> = 44.5). Une seule modification suffit.",
+    depart:"def suite(n):\n    u = 30\n    w = 45\n    for i in range(n):\n        u = u/2 + 10\n        w = w/2 + u/2 + 7\n    return w",
+    reference:"def suite(n):\n    u = 30\n    w = 45\n    for i in range(n):\n        w = w/2 + u/2 + 7\n        u = u/2 + 10\n    return w",
+    tests:["suite(0)","suite(1)","suite(2)","suite(5)"],
+    aide:"Échange l'ordre des lignes 5 et 6 : il faut calculer <code>w</code> avec l'<b>ancienne</b> valeur de <code>u</code>." }
+  ]},
+{ id:"f2", num:2, titre:"Boucle for : calculer un terme",
+  memo:`<p><code>for i in range(n):</code> répète le bloc indenté <b>n fois</b>, avec <code>i</code> = 0, 1, …, n − 1. <code>range(1, n+1)</code> donne 1, 2, …, n.</p>
+  <p><b>Je veux</b> le terme <i>u</i><sub>n</sub> d'une suite définie par <i>u</i><sub>0</sub> et <i>u</i><sub>n+1</sub> = f(<i>u</i><sub>n</sub>). <b>J'écris :</b></p>
+  <pre class="code">${hl("def suite(n):\n    u = 3            # u0\n    for i in range(n):\n        u = 2*u - 1  # u(k+1) = f(u(k))\n    return u")}</pre>
+  <p>Après <i>k</i> passages dans la boucle, <code>u</code> contient <i>u</i><sub>k</sub> : après n passages, c'est <i>u</i><sub>n</sub>.</p>
+  <div class="erreur-freq"><b>Erreur fréquente.</b> <code>range(n+1)</code> fait n + 1 passages : on obtient <i>u</i><sub>n+1</sub>. Et le <code>return</code> doit être <b>sous le for</b>, pas dans la boucle (sinon la fonction s'arrête au premier passage).</div>`,
+  exos:[
+  { id:"f2a", num:"Exemple", type:"pasapas", titre:"Une boucle for pas à pas",
+    consigne:"Observe combien de fois la ligne 4 est exécutée, et la valeur de <code>i</code> à chaque passage.",
+    code:"def suite(n):\n    u = 3\n    for i in range(n):\n        u = 2 * u - 1\n    return u", appel:"suite(3)" },
+  { id:"f2b", num:"2.1", type:"predire", titre:"Le tableau d'état d'une boucle",
+    consigne:"On appelle <code>suite(3)</code>. Complète le tableau : valeurs de <code>i</code> et de <code>u</code> à la fin de chaque passage dans la boucle.",
+    code:"def suite(n):\n    u = 1\n    for i in range(n):\n        u = 3 * u + 2\n    return u", appel:"suite(3)",
+    colonnes:["passage","i","u"], fixes:[0], lignes:[[1,0,5],[2,1,17],[3,2,53]],
+    question:{texte:"<code>suite(3)</code> renvoie :", reponse:"53"} },
+  { id:"f2c", num:"2.2", type:"predire", titre:"Vrai ou faux ?", source:"Bac Asie 2024",
+    consigne:"Affirmation : « <code>terme(4)</code> renvoie la valeur 7 ». Complète le tableau pour décider.",
+    code:"def terme(N):\n    U = 1\n    for i in range(N):\n        U = U + i\n    return U", appel:"terme(4)",
+    colonnes:["passage","i","U"], fixes:[0], lignes:[[1,0,1],[2,1,2],[3,2,4],[4,3,7]],
+    question:{texte:"L'affirmation est-elle vraie ? (vrai / faux)", reponse:"vrai"},
+    explication:"<code>i</code> prend les valeurs 0, 1, 2, 3 et <code>U</code> vaut successivement 1, 2, 4, 7 : l'affirmation est vraie. Attention, au premier passage <code>i</code> vaut 0, pas 1." },
+  { id:"f2d", num:"2.3", type:"qcm", titre:"Que fait range ?",
+    consigne:"Combien de fois la boucle <code>for k in range(1, 6):</code> est-elle parcourue, et quelles valeurs prend <code>k</code> ?",
+    choix:["5 fois, avec k = 1, 2, 3, 4, 5","6 fois, avec k = 1, 2, 3, 4, 5, 6","5 fois, avec k = 0, 1, 2, 3, 4"], bonne:0,
+    explication:"<code>range(a, b)</code> va de a <b>inclus</b> à b <b>exclu</b> : 1, 2, 3, 4, 5, soit 6 − 1 = 5 passages." },
+  { id:"f2e", num:"2.4", type:"completer", titre:"Compléter la fonction", source:"D'après Bac Polynésie 2024",
+    consigne:"La suite est définie par <i>u</i><sub>0</sub> = 3 et <i>u</i><sub>n+1</sub> = 4 / (5 − <i>u</i><sub>n</sub>). Complète pour que <code>suite(n)</code> renvoie <i>u</i><sub>n</sub>.",
+    gabarit:"def suite(n):\n    u = [[0]]\n    for i in range([[1]]):\n        u = [[2]]\n    return u",
+    solutions:["3","n","4 / (5 - u)"],
+    tests:["suite(0)","suite(1)","suite(2)","suite(5)"],
+    indices:{1:[{re:"^n\\s*\\+\\s*1$", msg:"Avec <code>range(n+1)</code>, la boucle fait n + 1 passages : on obtient <i>u</i><sub>n+1</sub>."}],
+             2:[{re:"^4\\s*/\\s*5\\s*-\\s*u$", msg:"Sans parenthèses, Python calcule 4/5 puis retranche u. Écris <code>4 / (5 - u)</code>."}]},
+    aide:"Ligne 2 : la valeur de <i>u</i><sub>0</sub>. Ligne 3 : n passages. Ligne 4 : la relation de récurrence, écrite avec <code>u</code>." },
+  { id:"f2f", num:"2.5", type:"ecrire", titre:"Écrire la fonction",
+    consigne:"Écris une fonction <code>suite(n)</code> qui renvoie <i>u</i><sub>n</sub> pour la suite définie par <i>u</i><sub>0</sub> = 2 et <i>u</i><sub>n+1</sub> = 0,5 <i>u</i><sub>n</sub> + 3.",
+    depart:"def suite(n):\n    ",
+    reference:"def suite(n):\n    u = 2\n    for i in range(n):\n        u = 0.5 * u + 3\n    return u",
+    tests:["suite(0)","suite(1)","suite(4)","suite(10)"],
+    aide:"Reprends le modèle du mémo : <code>u = 2</code>, puis une boucle <code>for i in range(n):</code>, puis <code>return u</code> sous la boucle." }
+  ]},
+{ id:"f3", num:3, titre:"Boucle while : chercher un seuil",
+  memo:`<p><code>while condition:</code> répète le bloc <b>tant que</b> la condition est vraie. On l'utilise quand on ne sait pas à l'avance combien de passages il faut : c'est le cas de la recherche de seuil, la question Python la plus fréquente au bac.</p>
+  <p><b>Je veux</b> le plus petit entier n tel que <i>u</i><sub>n</sub> &gt; s. <b>J'écris :</b></p>
+  <pre class="code">${hl("def seuil(s):\n    n = 0\n    u = 0.7              # u0\n    while u <= s:        # tant que le seuil n'est PAS dépassé\n        n = n + 1\n        u = 0.92*u + 0.3\n    return n")}</pre>
+  <p><b>La condition du while est le contraire de ce que l'on cherche</b> : on continue tant qu'on n'a pas trouvé.</p>
+  <table class="etat"><tr><th>Je cherche</th><th>u &gt; s</th><th>u ≥ s</th><th>u &lt; s</th><th>u ≤ s</th></tr>
+  <tr><th>J'écris</th><td><code>while u &lt;= s</code></td><td><code>while u &lt; s</code></td><td><code>while u &gt;= s</code></td><td><code>while u &gt; s</code></td></tr></table>
+  <div class="erreur-freq"><b>Erreur fréquente.</b> Si le seuil n'est jamais atteint (par exemple s plus grand que la limite d'une suite croissante), la boucle ne s'arrête pas. Et n'oublie pas <code>n = n + 1</code> : sans lui, n reste à 0.</div>`,
+  exos:[
+  { id:"f3a", num:"Exemple", type:"pasapas", titre:"Une boucle while pas à pas",
+    consigne:"Observe à quel moment la condition devient fausse et ce que renvoie la fonction.",
+    code:"def seuil():\n    n = 0\n    u = 1\n    while u < 20:\n        u = 2 * u + 1\n        n = n + 1\n    return n", appel:"seuil()" },
+  { id:"f3b", num:"3.1", type:"predire", titre:"Prédire une boucle while",
+    consigne:"On appelle <code>moitie()</code>. Complète le tableau à la fin de chaque passage.",
+    code:"def moitie():\n    n = 0\n    u = 100\n    while u > 10:\n        u = u / 2\n        n = n + 1\n    return n", appel:"moitie()",
+    colonnes:["passage","u","n"], fixes:[0], lignes:[[1,50,1],[2,25,2],[3,12.5,3],[4,6.25,4]],
+    question:{texte:"<code>moitie()</code> renvoie :", reponse:"4"} },
+  { id:"f3c", num:"3.2", type:"qcm", titre:"Écrire la bonne condition",
+    consigne:"On cherche le plus petit entier n tel que <i>u</i><sub>n</sub> ≥ 0,95 (la suite est croissante). Quelle ligne écrire ?",
+    choix:["<code>while u &lt; 0.95:</code>","<code>while u &gt;= 0.95:</code>","<code>while u &gt; 0.95:</code>","<code>while u &lt;= 0.95:</code>"], bonne:0,
+    explication:"On continue <b>tant que</b> l'on n'a pas atteint 0,95, c'est-à-dire tant que u &lt; 0,95. La condition est la négation de u ≥ 0,95." },
+  { id:"f3d", num:"3.3", partie:"question 1", type:"completer", titre:"Le taux de chlore", source:"D'après Bac Métropole 2024",
+    consigne:"Le taux de chlore vérifie <i>v</i><sub>0</sub> = 0,7 et <i>v</i><sub>n+1</sub> = 0,92 <i>v</i><sub>n</sub> + 0,3. Complète pour que <code>alerte_chlore(s)</code> renvoie le plus petit entier n tel que <i>v</i><sub>n</sub> &gt; s.",
+    gabarit:"def alerte_chlore(s):\n    n = 0\n    v = 0.7\n    while [[0]]:\n        n = [[1]]\n        v = [[2]]\n    return n",
+    solutions:["v <= s","n + 1","0.92 * v + 0.3"],
+    tests:["alerte_chlore(1)","alerte_chlore(2)","alerte_chlore(3)"],
+    indices:{0:[{re:"^v\\s*>\\s*s$", msg:"Tu as écrit ce que l'on cherche. La condition du while est son contraire : on continue <b>tant que</b> v ≤ s."}],
+             1:[{re:"^n$", msg:"n doit augmenter de 1 à chaque passage : <code>n + 1</code>."}]},
+    aide:"Condition : le contraire de « v > s ». Ensuite, on passe au rang suivant : n augmente de 1 et v devient le terme suivant." },
+  { id:"f3e", num:"3.3", partie:"question 2", type:"qcm", titre:"Le taux de chlore", source:"D'après Bac Métropole 2024",
+    consigne:"Avec la fonction précédente (n compte les jours depuis le 19 juin), <code>alerte_chlore(3)</code> renvoie 17. Que signifie ce résultat ?",
+    choix:["Le taux de chlore vaut exactement 3 mg/L au bout de 17 jours.","Le taux de chlore dépasse 3 mg/L pour la première fois au bout de 17 jours.","Le taux de chlore reste inférieur à 3 mg/L pendant 17 jours au plus, puis redescend."], bonne:1,
+    explication:"La fonction renvoie le <b>plus petit</b> n tel que <i>v</i><sub>n</sub> &gt; 3 : c'est le premier jour où le taux dépasse 3 mg/L. Au bac, on répond par une phrase dans le contexte, avec l'unité." },
+  { id:"f3f", num:"3.4", type:"completer", titre:"Une suite décroissante", source:"D'après Bac Asie 2024",
+    consigne:"On a <i>g</i><sub>1</sub> = 0,5 et <i>g</i><sub>n+1</sub> = 0,5 <i>g</i><sub>n</sub> + 0,2 ; la suite décroît vers 0,4. Complète pour que <code>seuil(e)</code> renvoie le plus petit rang n tel que <i>g</i><sub>n</sub> ≤ 0,4 + e.",
+    gabarit:"def seuil(e):\n    g = 0.5\n    n = 1\n    while [[0]]:\n        g = 0.5 * g + 0.2\n        n = [[1]]\n    return n",
+    solutions:["g > 0.4 + e","n + 1"],
+    tests:["seuil(0.05)","seuil(0.01)","seuil(0.001)"],
+    indices:{0:[{re:"^g\\s*<=\\s*0\\.4\\s*\\+\\s*e$", msg:"C'est ce que l'on cherche : il faut écrire son contraire, <code>g &gt; 0.4 + e</code>."}]},
+    aide:"Le contraire de « g ≤ 0,4 + e » est « g > 0,4 + e »." },
+  { id:"f3g", num:"3.5", type:"qcm", titre:"Le programme s'arrête-t-il ?", source:"D'après Bac Métropole 2025",
+    consigne:"La suite définie par <i>u</i><sub>0</sub> = 5 et <i>u</i><sub>n+1</sub> = 0,5 <i>u</i><sub>n</sub> + 1 est décroissante et converge vers 2. Pour quelles valeurs de <code>a</code> l'appel <code>rang(a)</code> renvoie-t-il un résultat ?",
+    code:"def rang(a):\n    u = 5\n    n = 0\n    while u >= a:\n        u = 0.5 * u + 1\n        n = n + 1\n    return n",
+    choix:["Pour tout réel a > 2","Pour tout réel a < 2","Pour tout réel a"], bonne:0,
+    explication:"La suite décroît vers 2 sans jamais l'atteindre (elle reste au-dessus de 2). Si a > 2, elle finit par passer sous a et la boucle s'arrête. Si a ≤ 2, on a toujours u ≥ a : la boucle est infinie." },
+  { id:"f3h", num:"3.6", type:"ecrire", titre:"Écrire une recherche de seuil",
+    consigne:"Écris une fonction <code>seuil(s)</code> qui renvoie le plus petit entier n tel que 2<sup>n</sup> &gt; s. (Par exemple, <code>seuil(1000)</code> renvoie 10.)",
+    depart:"def seuil(s):\n    n = 0\n    p = 1\n    ",
+    reference:"def seuil(s):\n    n = 0\n    p = 1\n    while p <= s:\n        n = n + 1\n        p = 2 * p\n    return n",
+    tests:["seuil(1000)","seuil(1)","seuil(100)","seuil(5000)"],
+    aide:"<code>p</code> contient 2<sup>n</sup>. Tant que <code>p &lt;= s</code> : n augmente de 1 et p est multiplié par 2. Puis <code>return n</code> sous la boucle." }
+  ]},
+{ id:"f4", num:4, titre:"Somme et compteur",
+  memo:`<p><b>Je veux</b> la somme <i>u</i><sub>0</sub> + <i>u</i><sub>1</sub> + … + <i>u</i><sub>k−1</sub>. <b>J'écris</b> une variable <code>S</code> (l'accumulateur) qui part de 0 et à laquelle on ajoute chaque terme :</p>
+  <pre class="code">${hl("def somme(k):\n    u = 1          # u0\n    S = 0\n    for i in range(k):\n        S = S + u  # on ajoute le terme actuel\n        u = 2 * u  # puis on passe au suivant\n    return S")}</pre>
+  <p>Pour une somme de termes donnés par une formule : <code>S = S + i**2</code> ajoute 1², 2², … si <code>i</code> parcourt <code>range(1, n+1)</code>.</p>
+  <div class="erreur-freq"><b>Erreur fréquente.</b> L'exposant doit dépendre de la variable de boucle : <code>0.5**i</code> et non <code>0.5**k</code>. Et <code>S = 0</code> se place <b>avant</b> la boucle (sinon S est remis à 0 à chaque passage).</div>`,
+  exos:[
+  { id:"f4a", num:"Exemple", type:"pasapas", titre:"Une somme pas à pas", source:"D'après Bac Polynésie 2024",
+    consigne:"Une pyramide de boules a 1 boule au sommet, 4 à l'étage suivant, 9, 16… Observe comment <code>S</code> accumule les étages.",
+    code:"def pyramide(n):\n    S = 0\n    for i in range(1, n + 1):\n        S = S + i**2\n    return S", appel:"pyramide(3)" },
+  { id:"f4b", num:"4.1", partie:"question 1", type:"predire", titre:"Un terme et un total", source:"D'après épreuve anticipée 2026",
+    consigne:"Un arbre a 2 branches l'année de sa plantation ; chaque année, il pousse deux fois plus de nouvelles branches que l'année précédente. Complète le tableau (ici avec <code>range(3)</code>).",
+    code:"v = 2\ntotal = 2\nfor i in range(3):\n    v = 2 * v\n    total = total + v\nprint(total)",
+    colonnes:["passage","v","total"], fixes:[0], lignes:[[1,4,6],[2,8,14],[3,16,30]],
+    question:{texte:"Valeur affichée :", reponse:"30"} },
+  { id:"f4c", num:"4.1", partie:"question 2", type:"qcm", titre:"Un terme et un total", source:"Épreuve anticipée 2026 (Centres étrangers)",
+    consigne:"Avec <code>range(10)</code> au lieu de <code>range(3)</code>, le programme précédent affiche 4094. Que représente ce nombre ?",
+    choix:["Le nombre de nouvelles branches la dixième année","Le nombre total de branches de l'arbre dix ans après sa plantation","Le nombre de branches poussées entre la première et la dixième année, sans compter celles de la plantation"], bonne:1,
+    explication:"<code>v</code> contient les nouvelles branches de l'année et <code>total</code> les cumule depuis la plantation (il part de 2). Après 10 passages, <code>total</code> est le nombre total de branches 10 ans après la plantation." },
+  { id:"f4d", num:"4.2", type:"completer", titre:"La pyramide de boules", source:"D'après Bac Polynésie 2024",
+    consigne:"Complète pour que <code>pyramide(n)</code> renvoie le nombre de boules d'une pyramide de n étages (1 + 4 + 9 + … + n²).",
+    gabarit:"def pyramide(n):\n    S = 0\n    for i in range(1, n + 1):\n        S = [[0]]\n    return [[1]]",
+    solutions:["S + i**2","S"],
+    tests:["pyramide(1)","pyramide(4)","pyramide(10)"],
+    indices:{0:[{re:"^i\\s*\\*\\*\\s*2$", msg:"Sans <code>S +</code>, S ne contient que le dernier étage : il faut <b>ajouter</b> i² à ce qu'il y avait déjà."},{re:"^S\\s*\\+\\s*n\\s*\\*\\*\\s*2$", msg:"C'est <code>i</code> qui varie d'un étage à l'autre, pas <code>n</code>."}]},
+    aide:"À chaque passage, on ajoute l'étage i (qui contient i² boules) au total S. À la fin, on renvoie S." },
+  { id:"f4e", num:"4.3", type:"qcm", titre:"Trouver l'erreur", source:"D'après Bac Suède 2024",
+    consigne:"On veut que <code>somme(k)</code> renvoie 1 + 0,5 + 0,5² + … + 0,5<sup>k−1</sup>. Quelle modification faut-il faire ?",
+    code:"def somme(k):\n    S = 0\n    for i in range(k):\n        S = S + 0.5**k\n    return S",
+    choix:["Remplacer <code>0.5**k</code> par <code>0.5**i</code>","Remplacer <code>range(k)</code> par <code>range(k+1)</code>","Remplacer <code>S = 0</code> par <code>S = 1</code>"], bonne:0,
+    explication:"Avec <code>0.5**k</code>, on ajoute k fois le même nombre 0,5<sup>k</sup>. L'exposant doit suivre la variable de boucle : <code>0.5**i</code> donne 0,5⁰, 0,5¹, …, 0,5<sup>k−1</sup>." },
+  { id:"f4f", num:"4.4", type:"predire", titre:"Une somme mystère", source:"D'après Bac Polynésie 2024",
+    consigne:"On appelle <code>mystere(3)</code>. Complète le tableau à la fin de chaque passage.",
+    code:"def mystere(k):\n    u = 1\n    S = 0\n    for i in range(k):\n        S = S + u\n        u = 2 * u\n    return S", appel:"mystere(3)",
+    colonnes:["passage","S","u"], fixes:[0], lignes:[[1,1,2],[2,3,4],[3,7,8]],
+    question:{texte:"<code>mystere(3)</code> renvoie :", reponse:"7"},
+    explication:"<code>mystere(3)</code> = 1 + 2 + 4 = <i>u</i><sub>0</sub> + <i>u</i><sub>1</sub> + <i>u</i><sub>2</sub> : la somme des 3 premiers termes. On ajoute le terme <b>avant</b> de passer au suivant." },
+  { id:"f4g", num:"4.5", type:"ecrire", titre:"Calculer une moyenne", source:"D'après Bac Polynésie 2024",
+    consigne:"La suite est définie par <i>u</i><sub>0</sub> = 1 et <i>u</i><sub>n+1</sub> = 2<i>u</i><sub>n</sub> + 1. Écris <code>moyenne(k)</code> qui renvoie la moyenne des k premiers termes <i>u</i><sub>0</sub>, …, <i>u</i><sub>k−1</sub>.",
+    depart:"def moyenne(k):\n    u = 1\n    S = 0\n    ",
+    reference:"def moyenne(k):\n    u = 1\n    S = 0\n    for i in range(k):\n        S = S + u\n        u = 2 * u + 1\n    return S / k",
+    tests:["moyenne(1)","moyenne(3)","moyenne(5)"],
+    aide:"Calcule d'abord la somme comme dans le mémo (avec <code>u = 2*u + 1</code>), puis renvoie <code>S / k</code>." }
+  ]},
+{ id:"f5", num:5, titre:"Listes de termes",
+  memo:`<p>Une <b>liste</b> range plusieurs valeurs dans l'ordre : <code>L = [2, 5, 8, 11]</code>.</p>
+  <table class="etat"><tr><th>Je veux</th><th>J'écris</th><th>Avec L = [2, 5, 8, 11]</th></tr>
+  <tr><td>une liste vide</td><td><code>L = []</code></td><td></td></tr>
+  <tr><td>le premier élément</td><td><code>L[0]</code></td><td>2</td></tr>
+  <tr><td>le dernier élément</td><td><code>L[-1]</code></td><td>11</td></tr>
+  <tr><td>le nombre d'éléments</td><td><code>len(L)</code></td><td>4</td></tr>
+  <tr><td>ajouter x à la fin</td><td><code>L.append(x)</code></td><td></td></tr></table>
+  <p><b>Je veux</b> la liste des termes <i>u</i><sub>0</sub>, …, <i>u</i><sub>n</sub>. <b>J'écris :</b></p>
+  <pre class="code">${hl("def liste_termes(n):\n    u = 1\n    L = [u]           # la liste contient déjà u0\n    for i in range(n):\n        u = 2*u + 1\n        L.append(u)   # on ajoute le nouveau terme\n    return L")}</pre>
+  <div class="erreur-freq"><b>Erreur fréquente.</b> Les éléments sont numérotés à partir de <b>0</b> : <code>L[1]</code> est le <b>deuxième</b> élément. Et la liste <i>u</i><sub>0</sub>, …, <i>u</i><sub>n</sub> contient <b>n + 1</b> termes.</div>`,
+  exos:[
+  { id:"f5a", num:"Exemple", type:"pasapas", titre:"Une liste qui se remplit",
+    consigne:"Observe la liste <code>L</code> grandir à chaque passage dans la boucle.",
+    code:"def liste_termes(n):\n    u = 1\n    L = [u]\n    for i in range(n):\n        u = 2 * u + 1\n        L.append(u)\n    return L", appel:"liste_termes(3)" },
+  { id:"f5b", num:"5.1", type:"predire", titre:"Lire une liste",
+    consigne:"Donne la valeur de chaque expression.",
+    code:"L = [2, 5, 8, 11]",
+    colonnes:["expression","valeur"], fixes:[0], lignes:[["L[0]",2],["L[2]",8],["L[-1]",11],["len(L)",4]],
+    explication:"<code>L[2]</code> est le <b>troisième</b> élément, car on numérote à partir de 0." },
+  { id:"f5c", num:"5.2", type:"qcm", titre:"Choisir le bon programme", source:"D'après Bac Amérique du Sud 2025",
+    consigne:"La suite est définie par <i>u</i><sub>0</sub> = 3 et <i>u</i><sub>n+1</sub> = <i>u</i><sub>n</sub> + 4. Quel programme renvoie la liste [<i>u</i><sub>0</sub>, <i>u</i><sub>1</sub>, …, <i>u</i><sub>n</sub>] ?",
+    choix:["<pre class=\"code\">"+hl("def A(n):\n    L = []\n    u = 3\n    for i in range(n):\n        L.append(u)\n        u = u + 4\n    return L")+"</pre>",
+           "<pre class=\"code\">"+hl("def B(n):\n    L = [3]\n    u = 3\n    for i in range(n):\n        u = u + 4\n        L.append(u)\n    return L")+"</pre>",
+           "<pre class=\"code\">"+hl("def C(n):\n    L = [3]\n    u = 3\n    for i in range(n + 1):\n        u = u + 4\n        L.append(u)\n    return L")+"</pre>"], bonne:1,
+    explication:"Pour n = 5, <code>A(5)</code> renvoie [3, 7, 11, 15, 19] (il manque <i>u</i><sub>5</sub>), <code>B(5)</code> renvoie [3, 7, 11, 15, 19, 23] (6 termes : juste) et <code>C(5)</code> renvoie un terme de trop." },
+  { id:"f5d", num:"5.3", partie:"question 1", type:"completer", titre:"Compléter et conjecturer", source:"D'après Bac Polynésie 2025",
+    consigne:"La suite est définie par <i>u</i><sub>0</sub> = 1 et <i>u</i><sub>n+1</sub> = 0,5 <i>u</i><sub>n</sub> + 2. Complète pour que <code>suite(k)</code> renvoie la liste [<i>u</i><sub>0</sub>, …, <i>u</i><sub>k</sub>].",
+    gabarit:"def suite(k):\n    u = 1\n    L = [[0]]\n    for i in range([[1]]):\n        u = [[2]]\n        L.[[3]]\n    return L",
+    solutions:["[u]","k","0.5 * u + 2","append(u)"],
+    tests:["suite(0)","suite(3)","suite(6)"],
+    indices:{0:[{re:"^\\[\\]$", msg:"Avec une liste vide au départ, <i>u</i><sub>0</sub> n'est jamais ajouté : la liste doit contenir <i>u</i><sub>0</sub> dès le début."}],
+             3:[{re:"^append\\s*\\(\\s*\\)$", msg:"Il faut dire ce que l'on ajoute : <code>append(u)</code>."}]},
+    aide:"La liste commence avec <i>u</i><sub>0</sub>, puis à chaque passage on calcule le terme suivant et on l'ajoute avec <code>append</code>." },
+  { id:"f5e", num:"5.3", partie:"question 3", type:"qcm", titre:"Compléter et conjecturer", source:"D'après Bac Polynésie 2025",
+    consigne:"On reprend la fonction <code>suite</code> de l'exercice précédent. L'appel <code>mystere(suite(10))</code> renvoie <code>True</code>. Que peut-on conjecturer ?",
+    code:"def mystere(L):\n    for i in range(len(L) - 1):\n        if L[i+1] < L[i]:\n            return False\n    return True",
+    choix:["La suite (<i>u</i><sub>n</sub>) est croissante.","La suite (<i>u</i><sub>n</sub>) est décroissante.","La suite (<i>u</i><sub>n</sub>) a 10 termes positifs."], bonne:0,
+    explication:"<code>mystere</code> renvoie <code>False</code> dès qu'un terme est plus petit que le précédent, et <code>True</code> sinon : les termes <i>u</i><sub>0</sub>, …, <i>u</i><sub>10</sub> sont rangés dans l'ordre croissant. On conjecture que la suite est croissante (ce n'est pas une preuve : il faudrait une récurrence)." },
+  { id:"f5f", num:"5.4", type:"ecrire", titre:"Écrire la liste des termes",
+    consigne:"Écris une fonction <code>termes(n)</code> qui renvoie la liste [<i>u</i><sub>0</sub>, …, <i>u</i><sub>n</sub>] pour la suite définie par <i>u</i><sub>0</sub> = 2 et <i>u</i><sub>n+1</sub> = 3<i>u</i><sub>n</sub> − 1.",
+    depart:"def termes(n):\n    ",
+    reference:"def termes(n):\n    u = 2\n    L = [u]\n    for i in range(n):\n        u = 3 * u - 1\n        L.append(u)\n    return L",
+    tests:["termes(0)","termes(3)","termes(5)"],
+    aide:"Reprends le modèle du mémo : <code>u = 2</code>, <code>L = [u]</code>, une boucle de n passages avec <code>L.append(u)</code>, puis <code>return L</code>." }
+  ]},
+{ id:"f6", num:6, titre:"Fonctions",
+  memo:`<p>Une fonction Python ressemble à une fonction mathématique : elle reçoit des valeurs (les <b>paramètres</b>) et <b>renvoie</b> un résultat avec <code>return</code>.</p>
+  <pre class="code">${hl("def f(x):\n    return x**2 - 3*x\n\ndef g(n):\n    S = 0\n    for k in range(1, n + 1):\n        S = S + f(k)   # g utilise f\n    return S")}</pre>
+  <p>Ici <code>f</code> est une <b>fonction auxiliaire</b> : <code>g(3)</code> calcule f(1) + f(2) + f(3). Au bac, on donne souvent la fonction <code>f</code> et on demande de compléter celle qui l'utilise.</p>
+  <ul><li><code>return</code> <b>arrête</b> la fonction et renvoie la valeur : les lignes suivantes ne sont pas exécutées.</li>
+  <li><code>print</code> <b>affiche</b> une valeur mais ne la renvoie pas : on ne peut pas s'en servir dans un calcul.</li></ul>
+  <div class="erreur-freq"><b>Erreur fréquente.</b> Oublier les parenthèses : <code>x/1+x</code> calcule <i>x</i> + <i>x</i>, et non <i>x</i>/(1 + <i>x</i>). On écrit <code>x / (1 + x)</code>.</div>`,
+  exos:[
+  { id:"f6a", num:"Exemple", type:"pasapas", titre:"Une fonction qui en appelle une autre",
+    consigne:"Observe le passage de <code>g</code> à <code>f</code> et retour : le titre du tableau indique dans quelle fonction on se trouve.",
+    code:"def f(x):\n    return x**2 - 3*x\n\ndef g(n):\n    S = 0\n    for k in range(1, n + 1):\n        S = S + f(k)\n    return S", appel:"g(3)" },
+  { id:"f6b", num:"6.1", type:"predire", titre:"Calculer des images",
+    consigne:"Donne la valeur de chaque expression.",
+    code:"def f(x):\n    return 2*x + 1",
+    colonnes:["expression","valeur"], fixes:[0], lignes:[["f(3)",7],["f(1)",3],["f(f(1))",7],["f(0) + f(1)",4]],
+    explication:"<code>f(f(1))</code> : on calcule d'abord f(1) = 3, puis f(3) = 7." },
+  { id:"f6c", num:"6.2", type:"qcm", titre:"return ou print ?", erreurAttendue:true,
+    consigne:"Que se passe-t-il quand on exécute ce programme ?",
+    code:"def carre(x):\n    print(x**2)\n\ny = carre(3) + 1",
+    choix:["<code>y</code> vaut 10.","Le programme affiche 9, puis s'arrête sur une erreur.","<code>y</code> vaut 4."], bonne:1,
+    explication:"<code>carre</code> affiche 9 mais ne renvoie rien (elle renvoie <code>None</code>) : <code>None + 1</code> provoque une erreur. Il fallait écrire <code>return x**2</code>." },
+  { id:"f6d", num:"6.3", partie:"question 1", type:"completer", titre:"Une suite définie avec une fonction",
+    consigne:"On pose f(<i>x</i>) = <i>x</i> / (1 + <i>x</i>), <i>u</i><sub>0</sub> = 1 et <i>u</i><sub>n+1</sub> = f(<i>u</i><sub>n</sub>). Complète les deux fonctions.",
+    gabarit:"def f(x):\n    return [[0]]\n\ndef suite(n):\n    u = 1\n    for i in range(n):\n        u = [[1]]\n    return u",
+    solutions:["x / (1 + x)","f(u)"],
+    tests:["f(1)","suite(1)","suite(4)","suite(9)"],
+    indices:{0:[{re:"^x\\s*/\\s*1\\s*\\+\\s*x$", msg:"Sans parenthèses, Python calcule x/1 puis ajoute x. Écris <code>x / (1 + x)</code>."}],
+             1:[{re:"^f\\s*\\(\\s*x\\s*\\)$", msg:"Dans <code>suite</code>, la variable s'appelle <code>u</code>, pas <code>x</code> : on écrit <code>f(u)</code>."}]},
+    aide:"Ligne 2 : la formule de f avec des parenthèses. Ligne 7 : le terme suivant est l'image du terme actuel par f." },
+  { id:"f6e", num:"6.3", partie:"question 2", type:"qcm", titre:"Une suite définie avec une fonction",
+    consigne:"Avec les fonctions précédentes, <code>suite(1)</code>, <code>suite(4)</code> et <code>suite(9)</code> renvoient 0.5, 0.2 et 0.1. Quelle conjecture peut-on faire ?",
+    choix:["<i>u</i><sub>n</sub> = 1/(<i>n</i> + 1)","<i>u</i><sub>n</sub> = 1/<i>n</i>","<i>u</i><sub>n</sub> = 0,5<sup>n</sup>"], bonne:0,
+    explication:"1/2 = 0,5 ; 1/5 = 0,2 ; 1/10 = 0,1 : on conjecture <i>u</i><sub>n</sub> = 1/(<i>n</i> + 1). On pourrait le démontrer par récurrence." },
+  { id:"f6f", num:"6.4", type:"ecrire", titre:"Une fonction et un tableau de valeurs",
+    consigne:"Écris une fonction <code>f(x)</code> qui renvoie 3<i>x</i>² − 5<i>x</i> + 2, puis une fonction <code>tableau(n)</code> qui renvoie la liste [f(0), f(1), …, f(n)].",
+    depart:"def f(x):\n    \n\ndef tableau(n):\n    ",
+    reference:"def f(x):\n    return 3*x**2 - 5*x + 2\n\ndef tableau(n):\n    L = []\n    for k in range(n + 1):\n        L.append(f(k))\n    return L",
+    tests:["f(2)","tableau(0)","tableau(3)"],
+    aide:"<code>return 3*x**2 - 5*x + 2</code> (le signe × s'écrit toujours <code>*</code>). Pour le tableau : <code>L = []</code>, puis une boucle <code>for k in range(n + 1)</code> avec <code>L.append(f(k))</code>." }
+  ]},
+{ id:"f7", num:7, titre:"Conditions et simulation",
+  memo:`<pre class="code">${hl("if delta > 0:\n    nb = 2\nelif delta == 0:   # sinon, si...\n    nb = 1\nelse:              # dans tous les autres cas\n    nb = 0")}</pre>
+  <table class="etat"><tr><th>Je veux tester</th><th>J'écris</th></tr>
+  <tr><td>a = b</td><td><code>a == b</code> (deux signes =)</td></tr><tr><td>a ≠ b</td><td><code>a != b</code></td></tr>
+  <tr><td>a ≤ b, a ≥ b</td><td><code>a &lt;= b</code>, <code>a &gt;= b</code></td></tr>
+  <tr><td>k est pair, k est multiple de 3</td><td><code>k % 2 == 0</code>, <code>k % 3 == 0</code> (% donne le reste)</td></tr>
+  <tr><td>deux conditions à la fois</td><td><code>x &gt; 0 and x &lt; 1</code></td></tr></table>
+  <p><b>Simuler le hasard.</b> Avec <code>from random import random</code>, <code>random()</code> donne un nombre au hasard dans [0 ; 1[. Le test <code>random() &lt; p</code> est vrai avec la probabilité <b>p</b> : il simule un événement de probabilité p. <code>randint(1, 6)</code> simule un dé.</p>
+  <div class="erreur-freq"><b>Erreur fréquente.</b> <code>if u = 5:</code> est une erreur de syntaxe : <code>=</code> affecte, <code>==</code> compare. Et le bloc sous <code>if</code> doit être indenté.</div>`,
+  exos:[
+  { id:"f7a", num:"Exemple", type:"pasapas", titre:"Un compteur avec une condition",
+    consigne:"Observe à quels passages la ligne 5 est exécutée.",
+    code:"def compte(n):\n    c = 0\n    for k in range(1, n + 1):\n        if k % 3 == 0:\n            c = c + 1\n    return c", appel:"compte(7)" },
+  { id:"f7b", num:"7.1", type:"predire", titre:"Une fonction définie par morceaux",
+    consigne:"Donne la valeur renvoyée par chaque appel.",
+    code:"def f(x):\n    if x < 2:\n        return 2*x\n    elif x < 5:\n        return x + 1\n    else:\n        return 10",
+    colonnes:["appel","valeur renvoyée"], fixes:[0], lignes:[["f(1)",2],["f(2)",3],["f(4.5)",5.5],["f(5)",10]],
+    explication:"Pour f(2), le test <code>x &lt; 2</code> est faux, on passe au <code>elif</code> : 2 &lt; 5 est vrai, donc f(2) = 3. Pour f(5), les deux tests sont faux : on va dans le <code>else</code>." },
+  { id:"f7c", num:"7.2", type:"qcm", titre:"Tester une égalité",
+    consigne:"On veut ajouter 1 au compteur <code>c</code> lorsque le dé (variable <code>de</code>) donne 6. Quelle ligne écrire avant <code>c = c + 1</code> ?",
+    choix:["<code>if de = 6:</code>","<code>if de == 6:</code>","<code>if de == 6</code>","<code>while de == 6:</code>"], bonne:1,
+    explication:"On compare avec <code>==</code> et la ligne se termine par <code>:</code>. Avec <code>while</code>, le programme ne s'arrêterait pas, car <code>de</code> ne change pas dans le bloc." },
+  { id:"f7d", num:"7.3", partie:"question 1", type:"completer", titre:"Simuler une transmission", source:"D'après Bac Polynésie 2025",
+    consigne:"Chaque bit d'un message est mal transmis avec la probabilité 0,02, indépendamment des autres. Complète pour que <code>transmission(n)</code> simule l'envoi de n bits et renvoie la <b>fréquence</b> des bits mal transmis. Utilise <code>random() &lt; p</code>.",
+    gabarit:"from random import random\n\ndef transmission(n):\n    c = 0\n    for i in range(n):\n        if random() < [[0]]:\n            c = [[1]]\n    return [[2]]",
+    solutions:["0.02","c + 1","c / n"],
+    tests:["transmission(100)","transmission(1000)","transmission(10000)"],
+    indices:{0:[{re:"^0,02$", msg:"En Python, le séparateur décimal est le point : <code>0.02</code>."},{re:"^0\\.98$", msg:"Le test doit être vrai avec la probabilité qu'un bit soit <b>mal</b> transmis."}],
+             2:[{re:"^c$", msg:"<code>c</code> est le <b>nombre</b> de bits mal transmis. La fréquence est ce nombre divisé par n."}]},
+    aide:"<code>random() &lt; 0.02</code> est vrai avec la probabilité 0,02. On compte avec <code>c = c + 1</code>, et la fréquence est <code>c / n</code>." },
+  { id:"f7e", num:"7.3", partie:"question 2", type:"qcm", titre:"Simuler une transmission",
+    consigne:"L'appel <code>transmission(100000)</code> renvoie 0.01987. Que peut-on en dire ?",
+    choix:["La probabilité qu'un bit soit mal transmis vaut 0,01987.","Sur 100 000 bits simulés, environ 1,99 % ont été mal transmis : c'est proche de la probabilité 0,02, comme prévu pour un grand nombre d'essais.","Le programme est faux, car il devrait renvoyer exactement 0,02."], bonne:1,
+    explication:"Une simulation donne une <b>fréquence</b>, qui varie d'un appel à l'autre. Pour un grand nombre d'essais, elle est proche de la probabilité (loi des grands nombres)." },
+  { id:"f7f", num:"7.4", type:"ecrire", titre:"Le nombre de solutions d'une équation",
+    consigne:"Écris une fonction <code>nb_solutions(a, b, c)</code> (avec a ≠ 0) qui renvoie le nombre de solutions réelles de l'équation <i>ax</i>² + <i>bx</i> + <i>c</i> = 0.",
+    depart:"def nb_solutions(a, b, c):\n    delta = b**2 - 4*a*c\n    ",
+    reference:"def nb_solutions(a, b, c):\n    delta = b**2 - 4*a*c\n    if delta > 0:\n        return 2\n    elif delta == 0:\n        return 1\n    else:\n        return 0",
+    tests:["nb_solutions(1, -3, 2)","nb_solutions(1, 2, 1)","nb_solutions(1, 0, 1)","nb_solutions(2, 1, -1)"],
+    aide:"Trois cas selon le signe de delta : <code>if delta &gt; 0:</code>, <code>elif delta == 0:</code>, <code>else:</code>, avec un <code>return</code> dans chaque cas." }
+  ]},
+{ id:"f8", num:8, titre:"Balayage et dichotomie (Terminale)",
+  memo:`<p>On cherche une valeur approchée de la solution α de f(<i>x</i>) = 0, lorsque f est continue et strictement monotone (théorème des valeurs intermédiaires).</p>
+  <p><b>Balayage.</b> On avance avec un pas fixe tant que f(<i>x</i>) n'a pas changé de signe :</p>
+  <pre class="code">${hl("def balayage(pas):\n    x = 0\n    while f(x) < 0:      # f est croissante, f(0) < 0\n        x = x + pas\n    return x - pas, x    # alpha est entre x - pas et x")}</pre>
+  <p><b>Dichotomie.</b> On coupe l'intervalle [a ; b] en deux et on garde la moitié où f change de signe, jusqu'à ce que b − a ≤ e :</p>
+  <pre class="code">${hl("def dichotomie(e):\n    a = 1\n    b = 2\n    while b - a > e:\n        m = (a + b) / 2\n        if f(a) * f(m) <= 0:   # changement de signe dans [a ; m]\n            b = m\n        else:\n            a = m\n    return a, b")}</pre>
+  <p>Chaque passage divise la longueur par 2 : après k passages, elle vaut (b − a)/2<sup>k</sup>.</p>
+  <div class="erreur-freq"><b>Erreur fréquente.</b> <code>a + b / 2</code> calcule a + b/2 : il faut écrire <code>(a + b) / 2</code>. Et Python peut afficher <code>1.0999999999999999</code> au lieu de 1,1 : les calculs sur les nombres décimaux sont approchés.</div>`,
+  exos:[
+  { id:"f8a", num:"Exemple", type:"pasapas", titre:"Une dichotomie pas à pas",
+    consigne:"On cherche une valeur approchée de √2, solution de <i>x</i>² − 2 = 0 dans [1 ; 2]. Observe comment <code>a</code> et <code>b</code> se rapprochent, et quand la boucle s'arrête.",
+    code:"def f(x):\n    return x**2 - 2\n\ndef dichotomie(e):\n    a = 1\n    b = 2\n    while b - a > e:\n        m = (a + b) / 2\n        if f(a) * f(m) <= 0:\n            b = m\n        else:\n            a = m\n    return a, b", appel:"dichotomie(0.1)" },
+  { id:"f8b", num:"8.2", type:"predire", titre:"Le tableau d'une dichotomie", source:"D'après Bac Amérique du Sud 2024", pasDeVerif:true,
+    consigne:"La fonction f(<i>x</i>) = <i>x</i>³ − 3 s'annule en α = ∛3 sur [1 ; 2]. On appelle <code>dichotomie(0.1)</code>. Complète le tableau à la fin de chaque passage.",
+    code:"def f(x):\n    return x**3 - 3\n\ndef dichotomie(e):\n    a = 1\n    b = 2\n    while b - a > e:\n        m = (a + b) / 2\n        if f(a) * f(m) <= 0:\n            b = m\n        else:\n            a = m\n    return a, b", appel:"dichotomie(0.1)",
+    colonnes:["passage","m","a","b"], fixes:[0], lignes:[[1,1.5,1,1.5],[2,1.25,1.25,1.5],[3,1.375,1.375,1.5],[4,1.4375,1.4375,1.5]],
+    question:{texte:"Après le passage 4, b − a vaut 0,0625. La boucle continue-t-elle ? (oui / non)", reponse:"non"},
+    explication:"On obtient 1,4375 ≤ ∛3 ≤ 1,5. Au passage 1, f(1) × f(1,5) = −2 × 0,375 &lt; 0 : la solution est dans [1 ; 1,5], donc b devient 1,5. Ensuite f(m) est négatif à chaque fois : c'est a qui change." },
+  { id:"f8c", num:"8.1", partie:"question 1", type:"completer", titre:"Compléter un balayage", source:"D'après Bac Métropole 2025",
+    consigne:"La fonction f(<i>x</i>) = e<sup>x</sup> − 3 est croissante et s'annule en α. Complète pour que <code>balayage(pas)</code> renvoie un encadrement de α d'amplitude <code>pas</code>.",
+    gabarit:"from math import exp\n\ndef f(x):\n    return exp(x) - 3\n\ndef balayage(pas):\n    x = 0\n    while [[0]]:\n        x = [[1]]\n    return [[2]], x",
+    solutions:["f(x) < 0","x + pas","x - pas"],
+    tests:["balayage(0.5)","balayage(0.1)","balayage(0.01)"],
+    indices:{0:[{re:"^f\\(x\\)\\s*>=?\\s*0$", msg:"On avance <b>tant que</b> f(x) est encore négatif : <code>f(x) &lt; 0</code>."}]},
+    aide:"Tant que f(x) &lt; 0, on avance de <code>pas</code>. Quand la boucle s'arrête, α est entre la valeur précédente <code>x - pas</code> et <code>x</code>." },
+  { id:"f8d", num:"8.1", partie:"question 2", type:"qcm", titre:"Compléter un balayage",
+    consigne:"Avec la fonction précédente, <code>balayage(0.01)</code> renvoie <code>(1.0900000000000007, 1.1000000000000008)</code>. Quelle conclusion écrire ?",
+    choix:["α = 1,09","1,09 &lt; α ≤ 1,10 : on a un encadrement de α = ln 3 d'amplitude 10<sup>−2</sup>.","Le programme est faux, car il devrait afficher 1,09 et 1,1."], bonne:1,
+    explication:"Le balayage donne un <b>encadrement</b>, pas la valeur exacte. Les chiffres ...0007 viennent des calculs approchés de Python : on arrondit à 1,09 et 1,10." },
+  { id:"f8e", num:"8.3", type:"completer", titre:"Compléter une dichotomie",
+    consigne:"La fonction f(<i>x</i>) = <i>x</i>³ − 3 s'annule en un unique réel α de [1 ; 2]. Complète la dichotomie.",
+    gabarit:"def f(x):\n    return x**3 - 3\n\ndef dichotomie(e):\n    a = 1\n    b = 2\n    while [[0]]:\n        m = [[1]]\n        if f(a) * f(m) <= 0:\n            b = [[2]]\n        else:\n            a = m\n    return a, b",
+    solutions:["b - a > e","(a + b) / 2","m"],
+    tests:["dichotomie(0.1)","dichotomie(0.001)"],
+    indices:{1:[{re:"^a\\s*\\+\\s*b\\s*/\\s*2$", msg:"Sans parenthèses, Python calcule a + b/2. Écris <code>(a + b) / 2</code>."}],
+             0:[{re:"^b\\s*-\\s*a\\s*<=?\\s*e$", msg:"On continue <b>tant que</b> l'intervalle est trop long : <code>b - a &gt; e</code>."}]},
+    aide:"On continue tant que b − a &gt; e. Le milieu est (a + b)/2. S'il y a changement de signe entre a et m, la solution est dans [a ; m] : b prend la valeur m." },
+  { id:"f8f", num:"8.4", type:"qcm", titre:"Combien de passages ?",
+    consigne:"On part de [1 ; 2] et on appelle <code>dichotomie(0.001)</code>. Combien de passages dans la boucle ?",
+    choix:["3","10","1000"], bonne:1,
+    explication:"Après k passages, la longueur vaut 1/2<sup>k</sup>. Or 1/2<sup>9</sup> ≈ 0,002 &gt; 0,001 et 1/2<sup>10</sup> ≈ 0,00098 ≤ 0,001 : il faut 10 passages. La dichotomie est beaucoup plus rapide qu'un balayage de pas 0,001." }
+  ]},
+{ id:"f9", num:9, titre:"Interpréter et justifier",
+  memo:`<p>Trois questions reviennent sans cesse au bac :</p>
+  <ol><li><b>« Que renvoie … ? »</b> On fait le tableau d'état (fiche 1).</li>
+  <li><b>« Interpréter dans le contexte. »</b> On écrit une phrase avec les mots de l'énoncé et l'unité : « 17 est le nombre de jours au bout duquel le taux de chlore dépasse 3 mg/L pour la première fois ».</li>
+  <li><b>« Justifier que le programme renvoie une valeur. »</b> Il faut montrer que la condition du <code>while</code> finit par devenir fausse. On utilise une <b>limite</b> :</li></ol>
+  <div class="carte" style="background:#fff"><b>Modèle de rédaction.</b> La suite (<i>u</i><sub>n</sub>) tend vers +∞, donc il existe un rang <i>N</i> tel que <i>u</i><sub>N</sub> &gt; S. La condition <code>u &lt;= S</code> finit donc par être fausse et la boucle s'arrête : la fonction renvoie une valeur.</div>
+  <div class="erreur-freq"><b>Erreur fréquente.</b> « La suite est croissante, donc elle dépasse S » est <b>faux</b> : une suite croissante peut rester sous S (si elle converge vers une limite plus petite que S). C'est la <b>limite</b> qui justifie l'arrêt.</div>`,
+  exos:[
+  { id:"f9a", num:"9.1", type:"qcm", titre:"Justifier qu'un programme s'arrête", source:"D'après Bac Amérique du Sud 2025",
+    consigne:"La suite (<i>u</i><sub>n</sub>) définie par <i>u</i><sub>0</sub> = 1 et <i>u</i><sub>n+1</sub> = 1,1 <i>u</i><sub>n</sub> + 2 est croissante et tend vers +∞. Quelle justification prouve que <code>seuil(S)</code> renvoie une valeur pour tout réel S ?",
+    code:"def seuil(S):\n    u = 1\n    n = 0\n    while u <= S:\n        u = 1.1 * u + 2\n        n = n + 1\n    return n",
+    choix:["La suite est croissante, donc elle finit par dépasser S.","Comme la suite tend vers +∞, il existe un rang à partir duquel <i>u</i><sub>n</sub> &gt; S : la condition <code>u &lt;= S</code> devient fausse et la boucle s'arrête.","Le programme s'arrête toujours, car la boucle a un nombre fini de lignes."], bonne:1,
+    explication:"C'est la limite +∞ qui garantit que la suite dépasse n'importe quel réel S. « Croissante » ne suffit pas." },
+  { id:"f9b", num:"9.2", type:"qcm", titre:"Un programme qui ne s'arrête pas",
+    consigne:"La suite définie par <i>u</i><sub>0</sub> = 1 et <i>u</i><sub>n+1</sub> = 0,5 <i>u</i><sub>n</sub> + 2 est croissante et converge vers 4. Que se passe-t-il pour l'appel <code>seuil(5)</code> ?",
+    code:"def seuil(S):\n    u = 1\n    n = 0\n    while u < S:\n        u = 0.5 * u + 2\n        n = n + 1\n    return n",
+    choix:["Il renvoie un entier, car la suite est croissante.","La boucle ne s'arrête pas : tous les termes sont inférieurs à 4, donc à 5.","Il renvoie 4, la limite de la suite."], bonne:1,
+    explication:"La suite est croissante de limite 4, donc <i>u</i><sub>n</sub> ≤ 4 &lt; 5 pour tout n : la condition <code>u &lt; 5</code> reste toujours vraie. Le programme ne renvoie une valeur que si S &lt; 4." },
+  { id:"f9c", num:"9.3", type:"qcm", titre:"Interpréter dans le contexte",
+    consigne:"Une population de 1 500 animaux augmente de 5 % par an. Le programme ci-dessous donne <code>annee(2000)</code> = 6. Quelle est la bonne interprétation ?",
+    code:"def annee(s):\n    v = 1500\n    n = 0\n    while v <= s:\n        v = 1.05 * v\n        n = n + 1\n    return n", appel:"annee(2000)",
+    choix:["La population vaut 2 000 animaux au bout de 6 ans.","C'est au bout de 6 ans que la population dépasse 2 000 animaux pour la première fois.","La population augmente de 2 000 animaux en 6 ans."], bonne:1,
+    explication:"La fonction renvoie le plus petit n tel que <i>v</i><sub>n</sub> &gt; 2 000 : la population dépasse 2 000 animaux pour la première fois au bout de 6 ans (et pas avant)." },
+  { id:"f9d", num:"9.4", type:"predire", titre:"Vrai ou faux ?",
+    consigne:"Affirmation : « <code>mystere(3)</code> renvoie 11/6 ». Complète le tableau (une valeur approchée ou une fraction suffit) et conclus.",
+    code:"def mystere(n):\n    u = 0\n    for k in range(1, n + 1):\n        u = u + 1 / k\n    return u", appel:"mystere(3)", pasDeVerif:true,
+    colonnes:["passage","k","u"], fixes:[0], lignes:[[1,1,1],[2,2,1.5],[3,3,1.8333333333333333]],
+    question:{texte:"L'affirmation est-elle vraie ? (vrai / faux)", reponse:"vrai"},
+    explication:"<code>mystere(3)</code> = 1 + 1/2 + 1/3 = 11/6 ≈ 1,8333. Python affiche <code>1.8333333333333333</code>, une valeur approchée de 11/6 : l'affirmation est vraie." },
+  { id:"f9e", num:"9.5", type:"ecrire", titre:"Réparer une boucle infinie",
+    consigne:"La suite définie par <i>u</i><sub>0</sub> = 5 et <i>u</i><sub>n+1</sub> = 0,5 <i>u</i><sub>n</sub> + 1 décroît vers 2. La fonction doit renvoyer le plus petit n tel que <i>u</i><sub>n</sub> &lt; 2,01, mais elle ne s'arrête pas. Teste-la, explique pourquoi, puis corrige la condition.",
+    depart:"def seuil():\n    u = 5\n    n = 0\n    while u >= 1.5:\n        u = 0.5 * u + 1\n        n = n + 1\n    return n",
+    reference:"def seuil():\n    u = 5\n    n = 0\n    while u >= 2.01:\n        u = 0.5 * u + 1\n        n = n + 1\n    return n",
+    tests:["seuil()"],
+    aide:"Tous les termes sont supérieurs à 2, donc à 1,5 : la condition <code>u &gt;= 1.5</code> est toujours vraie. On continue tant que l'on n'a pas <i>u</i><sub>n</sub> &lt; 2,01, c'est-à-dire tant que <code>u &gt;= 2.01</code>." }
+  ]}
+];
+
+FICHES.forEach(f=>f.exos.forEach(e=>{if(e.type==="completer"&&!e.reference){let s=e.gabarit;e.solutions.forEach((x,k)=>{s=s.replace(`[[${k}]]`,x);});e.reference=s;}}));
+
+const cleNum=e=>e.num==="Exemple"?0:Number(e.num.split(".")[1])*10+(e.partie?Number(e.partie.replace(/\D/g,""))||0:0);
+FICHES.forEach(f=>f.exos.sort((a,b)=>cleNum(a)-cleNum(b)));
+
+/* =====================================================================
+   PROGRESSION (enregistrée seulement dans ce navigateur)
+   ===================================================================== */
+const CLE="pythonbac-v1";
+let prog={};
+try{prog=JSON.parse(localStorage.getItem(CLE)||"{}");}catch(e){prog={};}
+function reussi(id){if(!prog[id]){prog[id]=1;try{localStorage.setItem(CLE,JSON.stringify(prog));}catch(e){} majProg();}}
+function majProg(){
+  const tous=FICHES.flatMap(f=>f.exos.map(e=>e.id));
+  const n=tous.filter(id=>prog[id]).length;
+  document.getElementById("barreProg").style.width=(100*n/tous.length)+"%";
+  document.getElementById("txtProg").textContent=n+" / "+tous.length+" exercices réussis";
+  renderNav();
+}
+
+/* =====================================================================
+   PYTHON (Pyodide) : exécution tracée et tests
+   ===================================================================== */
+const PY_AIDE = String.raw`
+import sys, io, json, math
+from contextlib import redirect_stdout
+class TropLong(Exception): pass
+_MATH = {k: getattr(math, k) for k in dir(math) if not k.startswith('_')}
+def _val(v):
+    if isinstance(v, bool): return str(v)
+    if isinstance(v, (int, float)): return repr(v)
+    if isinstance(v, str): return repr(v)
+    if isinstance(v, (list, tuple)): return repr(v)
+    return None
+def _snap(d):
+    out = {}
+    for k, v in d.items():
+        if k.startswith('_'): continue
+        if k in _MATH and _MATH[k] is v: continue
+        s = _val(v)
+        if s is not None: out[k] = s
+    return out
+_TRAD = {'NameError': "nom inconnu", 'ZeroDivisionError': "division par zéro",
+         'TypeError': "opération impossible sur ce type de valeur", 'IndexError': "indice hors de la liste",
+         'ValueError': "valeur incorrecte", 'RecursionError': "trop d'appels imbriqués"}
+def _err(e):
+    tb = e.__traceback__; ligne = None
+    while tb is not None:
+        if tb.tb_frame.f_code.co_filename == '<eleve>': ligne = tb.tb_lineno
+        tb = tb.tb_next
+    nom = type(e).__name__
+    msg = _TRAD.get(nom, nom) + ' (' + str(e) + ')'
+    return ('Erreur ligne %d : ' % ligne if ligne else 'Erreur : ') + msg
+def _compile(code):
+    try:
+        return compile(code, '<eleve>', 'exec'), None
+    except SyntaxError as e:
+        m = e.msg
+        if 'indent' in m: m = "problème d'indentation (" + m + ")"
+        elif "expected ':'" in m: m = "il manque « : » à la fin de la ligne"
+        elif 'invalid syntax' in m: m = "syntaxe incorrecte (oubli de « : », parenthèse, opérateur ?)"
+        return None, 'Erreur de syntaxe ligne %s : %s' % (e.lineno, m)
+def tracer(code, appel, limite=2000):
+    steps = []; buf = io.StringIO(); ns = {'__name__': '__main__'}
+    def tr(frame, event, arg):
+        if frame.f_code.co_filename != '<eleve>': return None
+        if event in ('line', 'return'):
+            loc = frame.f_globals if frame.f_code.co_name == '<module>' else frame.f_locals
+            st = {'l': frame.f_lineno, 'f': frame.f_code.co_name, 'v': _snap(loc), 'o': buf.getvalue()}
+            if event == 'return':
+                st['ret'] = 1; st['r'] = _val(arg) if _val(arg) is not None else repr(arg)
+            steps.append(st)
+            if len(steps) > limite: raise TropLong()
+        return tr
+    c, err = _compile(code)
+    if err: return json.dumps({'steps': [], 'err': err, 'res': None, 'out': ''})
+    res = None
+    with redirect_stdout(buf):
+        sys.settrace(tr)
+        try:
+            exec(c, ns)
+            if appel: res = eval(compile(appel, '<appel>', 'eval'), ns)
+        except TropLong:
+            err = "Le programme ne s'arrête pas (plus de %d étapes) : la boucle while est sans doute infinie." % limite
+        except Exception as e:
+            err = _err(e)
+        finally:
+            sys.settrace(None)
+    return json.dumps({'steps': steps, 'err': err, 'res': _val(res) if res is not None else None, 'out': buf.getvalue()})
+def _executer(code, limite):
+    ns = {'__name__': '__main__'}; cpt = [0]
+    def tr(frame, event, arg):
+        if frame.f_code.co_filename != '<eleve>': return None
+        if event == 'line':
+            cpt[0] += 1
+            if cpt[0] > limite: raise TropLong()
+        return tr
+    c, err = _compile(code)
+    if err: return ns, err, tr, cpt
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        sys.settrace(tr)
+        try: exec(c, ns)
+        except TropLong: err = "Le programme ne s'arrête pas : boucle infinie ?"
+        except Exception as e: err = _err(e)
+        finally: sys.settrace(None)
+    return ns, err, tr, cpt
+def _eval(expr, ns, tr, cpt, limite):
+    cpt[0] = 0
+    import random as _r
+    _r.seed(2027)   # même tirages pour le programme de l'élève et la référence
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        sys.settrace(tr)
+        try: return eval(expr, ns), None
+        except TropLong: return None, "boucle infinie (le programme ne s'arrête pas)"
+        except Exception as e: return None, _err(e)
+        finally: sys.settrace(None)
+def _proche(a, b):
+    if isinstance(a, bool) or isinstance(b, bool): return a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return abs(a - b) <= 1e-9 * max(1, abs(b))
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return len(a) == len(b) and all(_proche(x, y) for x, y in zip(a, b))
+    return a == b
+def tester(code, reference, tests, limite=200000):
+    nsE, errE, trE, cE = _executer(code, limite)
+    nsR, errR, trR, cR = _executer(reference, limite)
+    if errE: return json.dumps({'err': errE, 'res': []})
+    out = []
+    import re
+    for t in tests:
+        attendu, eR = _eval(t, nsR, trR, cR, limite)
+        obtenu, eE = _eval(t, nsE, trE, cE, limite)
+        d = {'t': t, 'attendu': _val(attendu), 'obtenu': None if eE else (_val(obtenu) if _val(obtenu) is not None else repr(obtenu)), 'ok': (eE is None and _proche(obtenu, attendu)), 'err': eE}
+        m = re.match(r'^(\w+)\((\d+)\)$', t)
+        if m and not d['ok'] and eE is None:
+            f, k = m.group(1), int(m.group(2))
+            for dk in (1, -1):
+                if k + dk >= 0:
+                    a2, e2 = _eval('%s(%d)' % (f, k + dk), nsR, trR, cR, limite)
+                    if e2 is None and _proche(obtenu, a2):
+                        d['decale'] = dk
+        out.append(d)
+    return json.dumps({'err': None, 'res': out})
+`;
+let py=null, pyPret=null;
+function chargerPython(){
+  if(pyPret)return pyPret;
+  pyPret=(async()=>{
+    if(typeof loadPyodide==="undefined")throw new Error("hors ligne");
+    py=await loadPyodide();
+    py.runPython(PY_AIDE);
+    return py;
+  })();
+  pyPret.then(()=>{document.getElementById("etatPy").textContent="✅ Python est prêt";},
+              ()=>{document.getElementById("etatPy").textContent="⚠️ Python indisponible (connexion internet nécessaire au premier chargement)";});
+  return pyPret;
+}
+async function pyTracer(code,appel){
+  await chargerPython();
+  const f=py.globals.get("tracer");
+  const r=f(code,appel||"");f.destroy();
+  return JSON.parse(r);
+}
+async function pyTester(code,ref,tests){
+  await chargerPython();
+  const f=py.globals.get("tester");
+  const t=py.toPy(tests);
+  const r=f(code,ref,t);f.destroy();t.destroy();
+  return JSON.parse(r);
+}
+
+/* =====================================================================
+   VISUALISEUR PAS À PAS
+   ===================================================================== */
+async function afficherViewer(zone,code,appel){
+  zone.innerHTML=`<div class="viewer"><div class="expl">Exécution en cours de préparation…</div></div>`;
+  let r;
+  try{r=await pyTracer(code,appel);}catch(e){zone.innerHTML=`<div class="retour ko" style="display:block">Python n'est pas disponible : il faut une connexion internet la première fois.</div>`;return null;}
+  // avec un appel, on ne montre que l'exécution de la fonction (pas la lecture des « def »)
+  const st=appel?r.steps.filter(x=>x.f!=="<module>"):r.steps;
+  const v=document.createElement("div");v.className="viewer";
+  v.innerHTML=`<div class="ctrl">
+     <button class="btn sec" data-a="debut" title="Début">⏮</button>
+     <button class="btn sec" data-a="prec">◀ Précédent</button>
+     <button class="btn" data-a="suiv">▶ Suivant</button>
+     <button class="btn sec" data-a="fin" title="Fin">⏭</button>
+     <span class="pos"></span></div>
+   <div class="expl">${appel?`Appel : <code>${esc(appel)}</code> — `:""}la ligne surlignée est celle qui <b>va être exécutée</b> ; les valeurs affichées sont celles <b>avant</b> son exécution.</div>
+   <div class="grille"><div><pre class="code"></pre><div class="sortie" title="Affichage (print)"></div></div>
+   <div class="vars"><table><thead><tr><th class=\"nomf\">Variable</th><th>Valeur</th></tr></thead><tbody></tbody></table>
+   <div class="histo"></div><div class="renvoi" style="display:none"></div></div></div>
+   ${r.err?`<div class="retour ko" style="display:block">${esc(r.err)}</div>`:""}`;
+  zone.innerHTML="";zone.appendChild(v);
+  const pre=v.querySelector("pre"),tb=v.querySelector("tbody"),pos=v.querySelector(".pos"),
+        sortie=v.querySelector(".sortie"),histo=v.querySelector(".histo"),renv=v.querySelector(".renvoi");
+  pre.innerHTML=hl(code);
+  const lignes=[...pre.querySelectorAll(".l")];
+  let k=0;
+  const fini={cb:null};
+  function dessiner(){
+    lignes.forEach(l=>l.classList.remove("cur"));
+    if(!st.length){pos.textContent="aucune étape";return;}
+    const s=st[k];
+    if(!s.ret&&lignes[s.l-1])lignes[s.l-1].classList.add("cur");
+    const prev=k>0?st[k-1]:null;
+    v.querySelector(".nomf").textContent=s.f==="<module>"?"Variable":"Variable (dans "+s.f+")";
+    tb.innerHTML=Object.entries(s.v).map(([n,val])=>{
+      const chg=prev&&prev.f===s.f&&prev.v[n]!==val;
+      return `<tr class="${chg?"chg":""}"><td>${esc(n)}</td><td>${esc(val)}</td></tr>`;}).join("")||`<tr><td colspan="2" style="color:#888">aucune variable pour l'instant</td></tr>`;
+    // historique des valeurs de chaque variable (dans la même fonction)
+    const h={};
+    for(let j=0;j<=k;j++){const t=st[j];if(t.f!==s.f)continue;for(const[n,val]of Object.entries(t.v)){h[n]=h[n]||[];if(h[n][h[n].length-1]!==val)h[n].push(val);}}
+    histo.innerHTML=Object.entries(h).filter(([n,a])=>a.length>1).map(([n,a])=>`<div><b>${esc(n)}</b> : ${a.map(esc).join(" → ")}</div>`).join("");
+    sortie.textContent=s.o||"";sortie.style.display=s.o?"block":"none";
+    if(s.ret&&s.f!=="<module>"){renv.style.display="block";renv.textContent=`La fonction ${s.f} renvoie ${s.r}`;}
+    else if(k===st.length-1&&!r.err){renv.style.display="block";renv.textContent="Fin du programme";}
+    else renv.style.display="none";
+    pos.textContent=`étape ${k+1} / ${st.length}`;
+    if(k===st.length-1&&fini.cb)fini.cb();
+  }
+  v.querySelector(".ctrl").addEventListener("click",e=>{
+    const a=e.target.dataset.a;if(!a)return;
+    if(a==="debut")k=0;if(a==="prec")k=Math.max(0,k-1);if(a==="suiv")k=Math.min(st.length-1,k+1);if(a==="fin")k=st.length-1;
+    dessiner();});
+  dessiner();
+  return fini;
+}
+
+/* =====================================================================
+   RENDU DES EXERCICES
+   ===================================================================== */
+function enTete(e,i){
+  const n=e.num==="Exemple"?"Exemple de la fiche":`Exercice ${e.num}`;
+  return `<h3><span style="color:var(--vert)">${n}</span> – ${esc(e.titre)}${e.partie?` <span style="font-weight:400">(${e.partie})</span>`:""} ${e.source?`<span class="badge bac">${esc(e.source)}</span>`:""}
+     <span class="badge">${{pasapas:"Observer",predire:"Prédire",qcm:"Choisir",completer:"Compléter",ecrire:"Écrire"}[e.type]}</span>
+     ${prog[e.id]?`<span class="badge ok">✓ réussi</span>`:""}</h3>
+     <div class="consigne">${e.consigne}</div>`;
+}
+function marquer(carte,e){reussi(e.id);const h=carte.querySelector("h3");if(!h.querySelector(".ok"))h.insertAdjacentHTML("beforeend",`<span class="badge ok">✓ réussi</span>`);}
+
+function exoPasapas(c,e){
+  c.insertAdjacentHTML("beforeend",`<div class="zv"></div>`);
+  afficherViewer(c.querySelector(".zv"),e.code,e.appel).then(f=>{if(f)f.cb=()=>marquer(c,e);});
+}
+function exoPredire(c,e){
+  const fixes=e.fixes||[];
+  let html=`<pre class="code">${hl(e.code)}</pre>${e.appel?`<div class="consigne">Appel : <code>${esc(e.appel)}</code></div>`:""}<table class="etat"><tr>${e.colonnes.map(x=>`<th>${esc(x)}</th>`).join("")}</tr>`;
+  e.lignes.forEach((l,r)=>{html+="<tr>"+l.map((val,col)=>fixes.includes(col)?`<td class="fixe">${esc(val)}</td>`:`<td><input data-r="${r}" data-c="${col}" inputmode="decimal" autocomplete="off"></td>`).join("")+"</tr>";});
+  html+="</table>";
+  if(e.question)html+=`<div class="q">${e.question.texte} <input class="qr" autocomplete="off"></div>`;
+  const voir=e.appel||!/^\s*def /.test(e.code);
+  html+=`<button class="btn" data-a="verif">Vérifier</button>${voir?`<button class="btn sec" data-a="voir">Voir l'exécution pas à pas</button>`:""}
+    <div class="retour"></div><div class="explic">${e.explication||""}</div><div class="zv"></div>`;
+  c.insertAdjacentHTML("beforeend",html);
+  const ret=c.querySelector(".retour"),explic=c.querySelector(".explic");
+  let essais=0;
+  c.addEventListener("click",ev=>{
+    const a=ev.target.dataset.a;
+    if(a==="voir"){afficherViewer(c.querySelector(".zv"),e.code,e.appel);}
+    if(a==="verif"){
+      essais++;let tout=true,vides=0;
+      c.querySelectorAll("table.etat input").forEach(inp=>{
+        const val=e.lignes[+inp.dataset.r][+inp.dataset.c];
+        if(inp.value.trim()===""){vides++;tout=false;inp.classList.remove("juste","faux");return;}
+        const ok=egal(inp.value,val);inp.classList.toggle("juste",ok);inp.classList.toggle("faux",!ok);if(!ok)tout=false;});
+      const q=c.querySelector(".qr");
+      if(q){const ok=egal(q.value,e.question.reponse);q.style.borderColor=ok?"var(--vert)":"var(--rouge)";if(!ok)tout=false;}
+      if(tout){ret.className="retour ok";ret.innerHTML="Bravo, tout est juste !";explic.style.display=e.explication?"block":"none";marquer(c,e);}
+      else{ret.className="retour ko";ret.innerHTML=vides?`Il reste ${vides} case(s) vide(s).`:"Certaines valeurs sont fausses (en rouge). Refais le calcul ligne par ligne"+(essais>=2?", ou clique sur « Voir l'exécution pas à pas » pour comprendre.":".");
+        if(essais>=3&&e.explication)explic.style.display="block";}
+    }
+  });
+}
+function exoQcm(c,e){
+  let html=e.code?`<pre class="code">${hl(e.code)}</pre>`:"";
+  html+=`<div class="choix${e.choix.some(x=>x.includes("<pre"))?" cote":""}">${e.choix.map((x,k)=>`<label><input type="radio" name="${e.id}" value="${k}"> ${x}</label>`).join("")}</div>
+   <button class="btn" data-a="verif">Valider</button>${e.code&&e.appel?`<button class="btn sec" data-a="voir">Voir l'exécution pas à pas</button>`:""}
+   <div class="retour"></div><div class="explic">${e.explication||""}</div><div class="zv"></div>`;
+  c.insertAdjacentHTML("beforeend",html);
+  const ret=c.querySelector(".retour");
+  c.addEventListener("click",ev=>{
+    const a=ev.target.dataset.a;
+    if(a==="voir")afficherViewer(c.querySelector(".zv"),e.code,e.appel);
+    if(a==="verif"){
+      const s=c.querySelector("input:checked");if(!s){ret.className="retour info";ret.textContent="Choisis une réponse.";return;}
+      c.querySelectorAll(".choix label").forEach(l=>l.classList.remove("juste","faux"));
+      const lab=s.closest("label");
+      if(+s.value===e.bonne){lab.classList.add("juste");ret.className="retour ok";ret.textContent="Bonne réponse !";c.querySelector(".explic").style.display="block";marquer(c,e);}
+      else{lab.classList.add("faux");ret.className="retour ko";ret.textContent="Ce n'est pas la bonne réponse. Relis le programme ligne par ligne et réessaie.";}
+    }
+  });
+}
+function afficherTests(div,r,e){
+  if(r.err){div.innerHTML=`<div class="t-ko">${esc(r.err)}</div>`;return false;}
+  let tous=true,html="",dejaDit=false;
+  for(const t of r.res){
+    if(!t.ok)tous=false;
+    html+=`<div class="${t.ok?"t-ok":"t-ko"}">${t.ok?"✓":"✗"} ${esc(t.t)} → ${t.err?esc(t.err):esc(t.obtenu)}${t.ok?"":` (attendu : ${esc(t.attendu)})`}</div>`;
+    if(t.decale&&dejaDit)continue;
+    if(t.decale)dejaDit=true;
+    if(t.decale===1)html+=`<div class="t-ko">↳ Ta fonction renvoie le terme <b>suivant</b> : regarde le nombre de passages dans la boucle (le <code>range</code>, ou la condition du <code>while</code> : <code>&lt;</code> ou <code>&lt;=</code> ?).</div>`;
+    if(t.decale===-1)html+=`<div class="t-ko">↳ Ta fonction renvoie le terme <b>précédent</b> : regarde le nombre de passages dans la boucle (le <code>range</code>, ou la condition du <code>while</code> : <code>&lt;</code> ou <code>&lt;=</code> ?).</div>`;
+  }
+  div.innerHTML=html;return tous;
+}
+function exoCompleter(c,e){
+  const morceaux=e.gabarit.split(/\[\[(\d+)\]\]/);
+  // reconstruit le code ligne par ligne avec des champs
+  let html="",ligne=1,courant=`<span class="l"><span class="no">1</span>`;
+  morceaux.forEach((m,k)=>{
+    if(k%2===1){courant+=`<input class="trou" data-t="${m}" size="${Math.max(4,e.solutions[+m].length+2)}" autocomplete="off" autocapitalize="off" spellcheck="false">`;return;}
+    const ls=m.split("\n");
+    ls.forEach((l,j)=>{if(j>0){html+=courant+"</span>";ligne++;courant=`<span class="l"><span class="no">${ligne}</span>`;}courant+=hlLigne(l);});
+  });
+  html+=courant+"</span>";
+  c.insertAdjacentHTML("beforeend",`<pre class="code">${html}</pre>
+    <button class="btn" data-a="verif">Vérifier</button><button class="btn sec" data-a="aide">Indice</button><button class="btn sec" data-a="voir">Voir l'exécution</button>
+    <div class="retour"></div><div class="tests"></div><div class="zv"></div>`);
+  const ret=c.querySelector(".retour"),tdiv=c.querySelector(".tests");
+  let essais=0;
+  const codeEleve=()=>{let s=e.gabarit;c.querySelectorAll("input.trou").forEach(inp=>{s=s.replace(`[[${inp.dataset.t}]]`,inp.value.trim()||"___");});return s;};
+  const premierAppel=()=>e.tests[e.tests.length-1];
+  c.addEventListener("click",async ev=>{
+    const a=ev.target.dataset.a;
+    if(a==="aide"){ret.className="retour info";ret.innerHTML=e.aide;}
+    if(a==="voir"){afficherViewer(c.querySelector(".zv"),codeEleve(),premierAppel());}
+    if(a==="verif"){
+      essais++;
+      const vides=[...c.querySelectorAll("input.trou")].filter(i=>!i.value.trim()).length;
+      if(vides){ret.className="retour info";ret.textContent=`Complète toutes les cases (${vides} vide(s)).`;return;}
+      // indices ciblés sur les erreurs connues
+      let msgs=[];
+      c.querySelectorAll("input.trou").forEach(inp=>{inp.classList.remove("faux","juste");
+        (e.indices&&e.indices[inp.dataset.t]||[]).forEach(ind=>{if(new RegExp(ind.re).test(inp.value.trim())){msgs.push(ind.msg);inp.classList.add("faux");}});});
+      ret.className="retour info";ret.textContent="Exécution des tests…";
+      let r;try{r=await pyTester(codeEleve(),e.reference,e.tests);}catch(err){ret.className="retour ko";ret.textContent="Python n'est pas disponible : il faut une connexion internet la première fois.";return;}
+      const ok=afficherTests(tdiv,r,e);
+      if(ok){c.querySelectorAll("input.trou").forEach(i=>i.classList.add("juste"));ret.className="retour ok";ret.innerHTML="Tous les tests sont réussis. Bravo !";marquer(c,e);}
+      else{ret.className="retour ko";ret.innerHTML=(msgs.length?msgs.join("<br>"):"Certains tests échouent. Utilise « Voir l'exécution » pour suivre ton programme.")+(essais>=3?`<br><b>Une solution possible :</b> ${e.solutions.map(s=>`<code>${esc(s)}</code>`).join(" ; ")}`:"");}
+    }
+  });
+}
+function exoEcrire(c,e){
+  c.insertAdjacentHTML("beforeend",`<textarea class="editeur" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(e.depart)}</textarea>
+    <div><button class="btn" data-a="verif">Tester mon programme</button><button class="btn sec" data-a="indent" title="Insérer 4 espaces">⇥ Indenter</button>
+    <button class="btn sec" data-a="aide">Indice</button><button class="btn sec" data-a="voir">Voir l'exécution</button><button class="btn sec" data-a="raz">Recommencer</button></div>
+    <div class="retour"></div><div class="tests"></div><div class="zv"></div>`);
+  const ta=c.querySelector("textarea"),ret=c.querySelector(".retour"),tdiv=c.querySelector(".tests");
+  let essais=0;
+  const inserer=t=>{const a=ta.selectionStart,b=ta.selectionEnd;ta.value=ta.value.slice(0,a)+t+ta.value.slice(b);ta.selectionStart=ta.selectionEnd=a+t.length;ta.focus();};
+  ta.addEventListener("keydown",ev=>{
+    if(ev.key==="Tab"){ev.preventDefault();inserer("    ");}
+    if(ev.key==="Enter"){ev.preventDefault();const avant=ta.value.slice(0,ta.selectionStart);const l=avant.split("\n").pop();
+      let ind=(l.match(/^\s*/)||[""])[0];if(/:\s*$/.test(l))ind+="    ";inserer("\n"+ind);}
+  });
+  c.addEventListener("click",async ev=>{
+    const a=ev.target.dataset.a;
+    if(a==="indent")inserer("    ");
+    if(a==="raz"){ta.value=e.depart;tdiv.innerHTML="";ret.className="retour";}
+    if(a==="aide"){ret.className="retour info";ret.innerHTML=e.aide;}
+    if(a==="voir")afficherViewer(c.querySelector(".zv"),ta.value,e.tests[1]||e.tests[0]);
+    if(a==="verif"){
+      essais++;ret.className="retour info";ret.textContent="Exécution des tests…";
+      let r;try{r=await pyTester(ta.value,e.reference,e.tests);}catch(err){ret.className="retour ko";ret.textContent="Python n'est pas disponible : il faut une connexion internet la première fois.";return;}
+      const ok=afficherTests(tdiv,r,e);
+      if(ok){ret.className="retour ok";ret.textContent="Tous les tests sont réussis. Bravo !";marquer(c,e);}
+      else{ret.className="retour ko";ret.innerHTML="Certains tests échouent. Lis le message, puis suis ton programme avec « Voir l'exécution »."+(essais>=3?`<details><summary>Voir une solution</summary><pre class="code">${hl(e.reference)}</pre></details>`:"");}
+    }
+  });
+}
+const RENDUS={pasapas:exoPasapas,predire:exoPredire,qcm:exoQcm,completer:exoCompleter,ecrire:exoEcrire};
+
+/* =====================================================================
+   NAVIGATION
+   ===================================================================== */
+let ficheCourante=null;
+function renderNav(){
+  const nav=document.getElementById("nav");
+  nav.innerHTML=FICHES.map(f=>{const n=f.exos.filter(e=>prog[e.id]).length;
+    return `<button class="fiche ${ficheCourante===f.id?"active":""}" data-f="${f.id}"><span class="num">${f.num}</span>${esc(f.titre)}<span class="compte">${n}/${f.exos.length}</span></button>`;}).join("")
+   +`<div class="aide">Les numéros des fiches et des exercices sont ceux du livret <i>Python au bac</i>.<br><br>Ta progression est enregistrée uniquement dans ce navigateur : rien n'est envoyé.<br><br><a href="#" id="raz">Effacer ma progression</a></div>`;
+  const raz=document.getElementById("raz");
+  if(raz)raz.onclick=ev=>{ev.preventDefault();if(window.confirm("Effacer toute ta progression ?")){prog={};try{localStorage.removeItem(CLE);}catch(e){} majProg();ouvrir(ficheCourante);}};
+}
+document.getElementById("nav").addEventListener("click",ev=>{const b=ev.target.closest("button.fiche");if(b){location.hash=b.dataset.f;}});
+function ouvrir(id){
+  const f=FICHES.find(x=>x.id===id)||FICHES[0];ficheCourante=f.id;renderNav();
+  const m=document.getElementById("main");
+  m.innerHTML=`<h2>Fiche ${f.num} – ${esc(f.titre)}</h2><div class="carte memo"><details open><summary>Mémo (fiche ${f.num} du livret)</summary>${f.memo}</details></div>`;
+  f.exos.forEach((e,i)=>{const c=document.createElement("div");c.className="carte";c.innerHTML=enTete(e,i);m.appendChild(c);RENDUS[e.type](c,e);});
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h!=="autotest")ouvrir(h);});
+
+/* =====================================================================
+   AUTOTEST (pour le professeur) : ouvrir la page avec #autotest
+   Vérifie que chaque solution de référence passe ses tests, que chaque
+   code se trace sans erreur et que les réponses des « prédire » sont justes.
+   ===================================================================== */
+async function autotest(){
+  const out=document.getElementById("autotest");out.style.display="block";
+  const L=[];let ko=0;
+  const log=s=>{L.push(s);out.textContent=L.join("\n");};
+  try{await chargerPython();}catch(e){log("ECHEC chargement Python");document.title="AUTOTEST ECHEC";return;}
+  for(const f of FICHES)for(const e of f.exos){
+    try{
+      if(e.type==="completer"){
+        let s=e.gabarit;e.solutions.forEach((x,k)=>{s=s.replace(`[[${k}]]`,x);});
+        const r=await pyTester(s,e.reference,e.tests);
+        const ok=!r.err&&r.res.every(t=>t.ok);if(!ok)ko++;
+        log(`${ok?"OK ":"KO "} ${e.id} completer ${r.err||r.res.map(t=>t.t+"="+t.obtenu).join(", ")}`);
+      }else if(e.type==="ecrire"){
+        const r=await pyTester(e.reference,e.reference,e.tests);
+        const ok=!r.err&&r.res.every(t=>t.ok);if(!ok)ko++;
+        log(`${ok?"OK ":"KO "} ${e.id} ecrire ${r.err||r.res.map(t=>t.t+"="+t.obtenu).join(", ")}`);
+        const d=await pyTester(e.depart+"pass\n",e.reference,e.tests);
+        log(`    ${e.id} départ seul : ${d.err?"erreur":"tests réussis="+d.res.filter(t=>t.ok).length}`);
+      }else if(e.code){
+        const r=await pyTracer(e.code,e.appel||"");
+        let ok=(e.erreurAttendue?!!r.err:!r.err)&&r.steps.length>0;
+        let det=`${r.steps.length} étapes, res=${r.res}, sortie=${JSON.stringify(r.out)}`;
+        if(e.type==="predire"&&e.question&&(e.appel||r.out)){
+          const attendu=e.appel?r.res:r.out.trim();
+          if(!e.pasDeVerif&&/^\d/.test(e.question.reponse)&&!egal(attendu,e.question.reponse)){ok=false;det+=` REPONSE ${e.question.reponse}≠${attendu}`;}
+        }
+        if(e.type==="qcm"&&e.appel)det+=` (bonne réponse proposée : ${e.choix[e.bonne]})`;
+        if(!ok)ko++;
+        log(`${ok?"OK ":"KO "} ${e.id} ${e.type} ${det}${r.err?" ERR "+r.err:""}`);
+      }else log(`-- ${e.id} ${e.type} (rien à exécuter)`);
+    }catch(err){ko++;log(`KO  ${e.id} exception ${err}`);}
+  }
+  // tests des outils de diagnostic
+  const r1=await pyTester("def suite(n):\n    u = 3\n    for i in range(n+1):\n        u = 4/(5-u)\n    return u","def suite(n):\n    u = 3\n    for i in range(n):\n        u = 4/(5-u)\n    return u",["suite(2)"]);
+  log(`diag décalage : ${JSON.stringify(r1.res[0].decale)}`);
+  const r2=await pyTracer("def f():\n    n = 0\n    while n < 5:\n        n = n - 1\n    return n","f()");
+  log(`diag boucle infinie : ${r2.err}`);
+  const r3=await pyTester("def f(n)\n    return n","def f(n):\n    return n",["f(1)"]);
+  log(`diag syntaxe : ${r3.err}`);
+  log(`\nBILAN : ${ko} problème(s)`);
+  document.title=ko?"AUTOTEST KO":"AUTOTEST OK";
+}
+
+/* ===================================================================== */
+majProg();
+chargerPython();
+if(location.hash==="#autotest"){ouvrir("f1");autotest();}
+else ouvrir(location.hash.slice(1)||"f1");
+</script>
+</body>
+</html>
