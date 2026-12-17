@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entraînement : cercle trigonométrique</title>
+<meta name="claude:search" content="Version individuelle de l'interro flash sur le cercle trigonométrique, pour s'entraîner seul à la maison (Première spécialité). Un point M s'affiche sur le cercle ; l'élève donne la mesure principale, le cosinus et le sinus, en QCM ou en auto-correction, avec correction illustrée, bilan et reprise des erreurs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<style>
+/* Même tableau vert que l'interro flash de classe, sans roulette : un élève seul, à son rythme. */
+:root {
+  --board: #10231f; --panel: #173530; --panel-2: #1d4039; --line: #2f5a50;
+  --chalk: #f2efe4; --muted: #a9bcb0; --yellow: #f4c542; --good: #6fd08c; --bad: #ff7a6b; --blue: #7cc4ff;
+  --font-display: "Fraunces", Georgia, serif; --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { min-height: 100%; margin: 0; }
+body { background: var(--board); color: var(--chalk); font-family: var(--font-body); font-size: 18px; line-height: 1.45; overflow-x: clip; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.app { padding: 16px; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+header.top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+header.top h1 { font-size: 1.6rem; }
+.muted, .hint { color: var(--muted); }
+.hint { font-size: .9rem; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.btn { background: var(--yellow); color: #1b1a10; border: 0; border-radius: 10px; padding: 12px 20px; font-weight: 700; font-size: 1.05rem; min-height: 44px; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--chalk); border: 1px solid var(--line); }
+.btn.big { font-size: 1.2rem; padding: 14px 24px; }
+.hidden { display: none !important; }
+.setup { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; align-items: start; }
+.fams { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin: 12px 0; }
+.check { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); }
+.check input { width: 20px; height: 20px; accent-color: var(--yellow); flex: none; }
+.row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin: 12px 0; }
+label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+input[type=number], select { background: var(--board); color: var(--chalk); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; font-size: 16px; width: 100%; }
+#preview { display: block; width: 100%; max-width: 240px; aspect-ratio: 1; margin: 6px auto 0; }
+h3.sec { font-size: 1.05rem; margin-top: 14px; }
+.hist { margin: 8px 0 0; padding: 0; list-style: none; }
+.hist li { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 4px 0; font-variant-numeric: tabular-nums; }
+
+/* Séance */
+.statusbar { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.pill { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; align-items: start; }
+.circlebox { position: relative; width: 100%; aspect-ratio: 1; max-width: 520px; margin: 0 auto; }
+#circle { position: absolute; inset: 0; width: 100%; height: 100%; }
+.track { height: 14px; border-radius: 999px; background: var(--board); border: 1px solid var(--line); overflow: hidden; margin-top: 10px; }
+#bar { height: 100%; width: 100%; background: var(--good); border-radius: 999px; }
+.side { display: flex; flex-direction: column; gap: 12px; }
+.q { background: var(--board); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.q.right { border-color: var(--good); } .q.wrong { border-color: var(--bad); }
+.qlab { color: var(--muted); font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
+.opts { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-top: 8px; }
+.q.long .opts { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.opt { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 6px; min-height: 52px; font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; white-space: nowrap; }
+.q.long .opt { font-size: 1.1rem; }
+.opt[aria-pressed="true"] { border-color: var(--yellow); background: #3a3a1e; }
+.opt.good { background: var(--good); color: #0c2415; border-color: var(--good); }
+.opt.bad { background: var(--bad); color: #2e0d08; border-color: var(--bad); }
+.opt:disabled { cursor: default; }
+.self { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.self .val { flex: 1; font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; text-align: center; white-space: nowrap; }
+.mark { width: 48px; height: 48px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); font-size: 1.4rem; font-weight: 700; flex: none; }
+.mark[aria-pressed="true"] { background: var(--good); color: #0c2415; border-color: var(--good); }
+.mark[aria-pressed="false"] { background: var(--bad); color: #2e0d08; border-color: var(--bad); }
+.recap { background: var(--panel-2); border-left: 4px solid var(--blue); border-radius: 8px; padding: 10px 12px; font-size: 1rem; }
+.recap .f { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.05; margin: 0 .08em; }
+.fr > span:last-child { border-top: .07em solid currentColor; padding-top: .05em; }
+.fr.s { font-size: .72em; }
+sup.ex { font-size: .62em; vertical-align: .95em; margin-left: .04em; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* Bilan */
+.summary-grid { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 16px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { color: var(--muted); font-size: .85rem; }
+td.num, th.num { text-align: right; }
+.ok { color: var(--good); font-weight: 700; } .ko { color: var(--bad); font-weight: 700; }
+.bigscore { font-family: var(--font-display); font-size: 3rem; font-weight: 700; color: var(--yellow); }
+.tablewrap { overflow-x: auto; }
+
+@media (max-width: 860px) {
+  .setup, .main, .summary-grid { grid-template-columns: 1fr; }
+  .circlebox { max-width: 340px; }
+  .opts { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 480px) {
+  .fams, .row { grid-template-columns: 1fr; }
+  .q.long .opts { grid-template-columns: 1fr; }
+  body { font-size: 17px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>Entraînement : cercle trigonométrique</h1>
+    <span class="muted">Première spécialité · à ton rythme</span>
+  </header>
+
+  <!-- RÉGLAGES -->
+  <section id="setup" class="setup">
+    <div class="card">
+      <h2>Ce que tu travailles</h2>
+      <h3 class="sec">Les points du cercle</h3>
+      <div class="fams" id="fams"></div>
+      <canvas id="preview" aria-label="Aperçu des points retenus"></canvas>
+      <p id="deckInfo" class="hint" style="text-align:center"></p>
+      <h3 class="sec">Ce qu'on te demande sur le point M</h3>
+      <div class="fams" id="qs"></div>
+    </div>
+    <div class="card">
+      <h2>Comment</h2>
+      <div class="row">
+        <label class="field" for="mode">Façon de répondre
+          <select id="mode">
+            <option value="qcm">QCM : je choisis parmi 4 propositions</option>
+            <option value="self">Je réponds dans ma tête, puis je me corrige</option>
+          </select>
+        </label>
+        <label class="field" for="chrono">Chrono par point
+          <select id="chrono">
+            <option value="0">Sans chrono</option>
+            <option value="10">10 s</option>
+            <option value="20">20 s</option>
+            <option value="30">30 s</option>
+            <option value="60">60 s</option>
+          </select>
+        </label>
+        <label class="field" for="nbq">Nombre de points
+          <input type="number" id="nbq" min="1" max="60" value="10">
+        </label>
+      </div>
+      <p class="hint">Conseil : commence en QCM sans chrono, puis passe à « dans ma tête » avec 20 s, puis 10 s. Le jour de l'interro flash, tu auras quelques secondes.</p>
+      <div class="actions" style="margin-top:12px">
+        <button type="button" id="startBtn" class="btn big">Commencer</button>
+      </div>
+      <h3 class="sec">Tes dernières séries</h3>
+      <ul id="hist" class="hist"><li class="muted">Aucune série pour l'instant.</li></ul>
+    </div>
+  </section>
+
+  <!-- SÉANCE -->
+  <section id="quiz" class="hidden" style="display:flex;flex-direction:column;gap:16px">
+    <div class="statusbar">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <span class="pill" id="prog"></span>
+        <span class="pill" id="scoreLive"></span>
+      </div>
+      <button type="button" class="btn ghost" id="endBtn">Arrêter et voir le bilan</button>
+    </div>
+    <div class="card main">
+      <div>
+        <div class="circlebox"><canvas id="circle" aria-label="Cercle trigonométrique avec le point M"></canvas></div>
+        <div class="track" id="trackBox"><div id="bar"></div></div>
+      </div>
+      <div class="side">
+        <div id="questions" style="display:flex;flex-direction:column;gap:10px"></div>
+        <div id="recap" class="recap hidden" aria-live="polite"></div>
+        <div class="actions">
+          <button type="button" class="btn big" id="mainBtn">Vérifier</button>
+        </div>
+        <p class="hint" id="keysHint">Entrée : action suivante.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BILAN -->
+  <section id="summary" class="hidden" style="display:flex;flex-direction:column;gap:16px">
+    <div class="summary-grid">
+      <div class="card">
+        <h2>Bilan de ta série</h2>
+        <p><span class="bigscore" id="sumScore"></span> <span class="muted" id="sumDetail"></span></p>
+        <div class="tablewrap"><table id="sumTable"></table></div>
+      </div>
+      <div class="card">
+        <h2>Points à retravailler</h2>
+        <div id="missed" class="hint" style="margin-top:10px"></div>
+        <div class="actions" style="margin-top:14px">
+          <button type="button" class="btn" id="redoBtn">Refaire mes erreurs</button>
+          <button type="button" class="btn ghost" id="againBtn">Nouvelle série</button>
+          <button type="button" class="btn ghost" id="setupBtn">Réglages</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+{
+/* ---------- Points remarquables : angle = n·π/d, mesure principale dans ]−π ; π] ---------- */
+const P = [[0,1],[1,6],[1,4],[1,3],[1,2],[2,3],[3,4],[5,6],[1,1],[-5,6],[-3,4],[-2,3],[-1,2],[-1,3],[-1,4],[-1,6]]
+  .map(([n, d]) => ({n, d, a: n * Math.PI / d, fam: (d === 1 || d === 2) ? "axes" : "d" + d}));
+const FAMS = [
+  {id: "axes", nom: "Sur les axes : 0, π/2, π, −π/2"},
+  {id: "d6", nom: "Famille π/6"},
+  {id: "d4", nom: "Famille π/4"},
+  {id: "d3", nom: "Famille π/3"}
+];
+const $ = (id) => document.getElementById(id);
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+/* ---------- Écritures : HTML (fractions empilées) et texte (clé de comparaison) ---------- */
+const frac = (a, b, small) => `<span class="fr${small ? " s" : ""}"><span>${a}</span><span>${b}</span></span>`;
+function mesHTML(p, small) {
+  if (p.n === 0) return "0";
+  const s = p.n < 0 ? "−" : "", k = Math.abs(p.n);
+  if (p.d === 1) return s + (k === 1 ? "" : k) + "π";
+  return s + frac((k === 1 ? "" : k) + "π", p.d, small);
+}
+function mesTxt(p) { if (p.n === 0) return "0"; const s = p.n < 0 ? "-" : "", k = Math.abs(p.n), K = k === 1 ? "" : k; return p.d === 1 ? s + K + "π" : s + K + "π/" + p.d; }
+const LEVELS = [[0, "0", "0"], [0.5, frac(1, 2), "1/2"], [Math.SQRT2 / 2, frac("√2", 2), "√2/2"], [Math.sqrt(3) / 2, frac("√3", 2), "√3/2"], [1, "1", "1"]];
+const lvl = (v) => LEVELS.reduce((b, l, i) => Math.abs(Math.abs(v) - l[0]) < Math.abs(Math.abs(v) - LEVELS[b][0]) ? i : b, 0);
+function trig(v, html) { const L = lvl(v), neg = v < 0 && L !== 0; return (neg ? (html ? "−" : "-") : "") + LEVELS[L][html ? 1 : 2]; }
+const FIELDS = [
+  {id: "mes", nom: "Mesure principale", lab: "Mesure principale de l'angle", short: "Mesure", f: (p, h) => h ? mesHTML(p) : mesTxt(p)},
+  {id: "cos", nom: "Cosinus", lab: "cos", short: "cos", f: (p, h) => trig(Math.cos(p.a), h)},
+  {id: "sin", nom: "Sinus", lab: "sin", short: "sin", f: (p, h) => trig(Math.sin(p.a), h)}
+];
+
+/* ---------- Propositions de QCM ---------- */
+const norm = (a) => { const t = 2 * Math.PI; let x = ((a % t) + t) % t; if (x > Math.PI + 1e-9) x -= t; return x; };
+const idxOf = (a) => P.findIndex(p => Math.abs(norm(p.a) - norm(a)) < 1e-6 || Math.abs(Math.abs(norm(a)) - Math.PI) < 1e-6 && p.n === 1 && p.d === 1);
+function options(field, i) {
+  const p = P[i], good = {key: field.f(p, false), html: field.f(p, true), ok: true};
+  const cand = [];
+  // erreurs fréquentes, propres à chaque question
+  if (field.id === "mes") { const n2 = p.n <= 0 ? p.n + 2 * p.d : p.n - 2 * p.d; const q = {n: n2, d: p.d}; cand.push({key: mesTxt(q), html: mesHTML(q)}); }
+  if (Math.random() < 0.5) cand.reverse();
+  // points symétriques (−θ, π−θ, θ+π, π/2−θ, θ±π/2), puis les autres
+  const sym = shuffle([-p.a, Math.PI - p.a, p.a + Math.PI, Math.PI / 2 - p.a, p.a + Math.PI / 2, p.a - Math.PI / 2].map(idxOf).filter(j => j >= 0 && j !== i));
+  const rest = shuffle(P.map((q, j) => j).filter(j => j !== i && !sym.includes(j)));
+  [...sym, ...rest].forEach(j => cand.push({key: field.f(P[j], false), html: field.f(P[j], true)}));
+  const out = [good], seen = new Set([good.key]);
+  for (const c of cand) { if (out.length >= 4) break; if (!seen.has(c.key)) { seen.add(c.key); out.push(c); } }
+  return shuffle(out);
+}
+
+/* ---------- Dessin du cercle ---------- */
+function prep(c) {
+  const size = Math.round(c.clientWidth || 400), dpr = window.devicePixelRatio || 1;
+  if (c.width !== size * dpr) { c.width = size * dpr; c.height = size * dpr; }
+  const ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, size, size);
+  return {ctx, size};
+}
+function drawCircle(c, o) {
+  const {ctx, size} = prep(c);
+  const cx = size / 2, cy = size / 2, R = size * 0.38;
+  const X = (a) => cx + R * Math.cos(a), Y = (a) => cy - R * Math.sin(a);
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "#a9bcb0"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(cx - R * 1.22, cy); ctx.lineTo(cx + R * 1.22, cy); ctx.moveTo(cx, cy + R * 1.22); ctx.lineTo(cx, cy - R * 1.22); ctx.stroke();
+  const arrow = (x, y, dx, dy) => { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 9 * dx - 5 * dy, y - 9 * dy + 5 * dx); ctx.moveTo(x, y); ctx.lineTo(x - 9 * dx + 5 * dy, y - 9 * dy - 5 * dx); ctx.stroke(); };
+  arrow(cx + R * 1.22, cy, 1, 0); arrow(cx, cy - R * 1.22, 0, -1);
+  ctx.strokeStyle = "#f2efe4"; ctx.lineWidth = Math.max(2, size / 160);
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
+  if (size > 260) {
+    ctx.fillStyle = "#a9bcb0"; ctx.font = `700 ${Math.round(size / 30)}px "Atkinson Hyperlegible", sans-serif`;
+    ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText("1", X(0) + 6, cy + 4); ctx.fillText("O", cx + 6, cy + 4);
+    ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText("1", cx - 6, Y(Math.PI / 2) - 2);
+  }
+  if (o.reveal != null) {
+    const p = P[o.reveal], px = X(p.a), py = Y(p.a);
+    ctx.setLineDash([7, 6]); ctx.strokeStyle = "#7cc4ff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, cy); ctx.moveTo(px, py); ctx.lineTo(cx, py); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = "#f4c542"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+    if (p.n !== 0) {
+      const r = R * 0.28; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, -p.a, p.a > 0); ctx.stroke();
+      const e = -p.a, sg = p.a > 0 ? -1 : 1, ex = cx + r * Math.cos(e), ey = cy + r * Math.sin(e);
+      const tx = -Math.sin(e) * sg, ty = Math.cos(e) * sg;
+      ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - 10 * tx + 6 * Math.cos(e), ey - 10 * ty + 6 * Math.sin(e));
+      ctx.moveTo(ex, ey); ctx.lineTo(ex - 10 * tx - 6 * Math.cos(e), ey - 10 * ty - 6 * Math.sin(e)); ctx.stroke();
+    }
+    ctx.fillStyle = "#7cc4ff";
+    [[px, cy], [cx, py]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fill(); });
+  }
+  P.forEach((p, i) => {
+    const on = o.highlightSet ? o.highlightSet.includes(i) : true;
+    ctx.beginPath(); ctx.arc(X(p.a), Y(p.a), Math.max(3, size / 110), 0, 2 * Math.PI);
+    ctx.fillStyle = o.highlightSet ? (on ? "#f4c542" : "#2f5a50") : "#6b8a80"; ctx.fill();
+  });
+  if (o.point != null && o.point >= 0) {
+    const p = P[o.point], x = X(p.a), y = Y(p.a), r = Math.max(9, size / 34);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.6);
+    g.addColorStop(0, "rgba(244,197,66,.55)"); g.addColorStop(1, "rgba(244,197,66,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2.6, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = "#f4c542"; ctx.strokeStyle = "#10231f"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#10231f"; ctx.font = `700 ${Math.round(r * 1.2)}px "Fraunces", serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("M", x, y + 1);
+  }
+}
+
+/* ---------- Réglages ---------- */
+const KEY = "entrainementTrigo1SPE_";
+function selectedFams() { return FAMS.filter(f => $("f_" + f.id).checked).map(f => f.id); }
+function selectedQs() { return FIELDS.filter(f => $("q_" + f.id).checked); }
+function pool() { const f = selectedFams(); return P.map((p, i) => i).filter(i => f.includes(P[i].fam)); }
+function updateInfo() {
+  const n = pool().length, nq = selectedQs().length;
+  $("deckInfo").textContent = !n ? "Choisis au moins une famille de points." : !nq ? "Choisis au moins une question." : `${n} points retenus (en jaune).`;
+  $("startBtn").disabled = !n || !nq;
+  store.set(KEY + "fams", selectedFams().join(","));
+  store.set(KEY + "qs", selectedQs().map(f => f.id).join(","));
+  store.set(KEY + "mode", $("mode").value); store.set(KEY + "chrono", $("chrono").value); store.set(KEY + "nbq", $("nbq").value);
+  drawCircle($("preview"), {highlightSet: pool()});
+}
+function renderHist() {
+  let h = []; try { h = JSON.parse(store.get(KEY + "hist") || "[]"); } catch (e) {}
+  $("hist").innerHTML = h.length ? h.slice(-6).reverse().map(x => `<li><span>${x.date} · ${x.mode === "qcm" ? "QCM" : "dans ma tête"}${x.chrono > 0 ? ", " + x.chrono + " s" : ""}</span><span>${x.ok} / ${x.tot} (${Math.round(x.ok / x.tot * 100)} %)</span></li>`).join("") : '<li class="muted">Aucune série pour l\'instant.</li>';
+}
+
+/* ---------- Séance ---------- */
+let deck = [], qi = 0, results = [], fields = [], mode = "qcm", chrono = 0, phase = "setup";
+let cur = null, timerRaf = 0, timerToken = 0, lastDeckOpts = null;
+function show(id) { ["setup", "quiz", "summary"].forEach(s => $(s).classList.toggle("hidden", s !== id)); }
+function buildDeck(n, ids) {
+  const out = [];
+  while (out.length < n) {
+    let s = shuffle(ids);
+    if (out.length && s.length > 1 && s[0] === out[out.length - 1]) s.push(s.shift());
+    out.push(...s);
+  }
+  return out.slice(0, n);
+}
+function startSeries(ids) {
+  fields = selectedQs(); mode = $("mode").value; chrono = +$("chrono").value;
+  const n = Math.max(1, Math.min(60, parseInt($("nbq").value, 10) || 10));
+  deck = ids ? shuffle(ids) : buildDeck(n, pool());
+  qi = 0; results = [];
+  show("quiz"); $("trackBox").classList.toggle("hidden", !chrono);
+  $("keysHint").textContent = mode === "qcm" ? "Choisis une proposition par ligne, puis Vérifier (ou Entrée)." : "Réponds dans ta tête (ou sur un brouillon), puis Voir la correction. Clique sur ✓ pour le passer en ✗ si tu t'es trompé.";
+  nextPoint();
+}
+function updateStatus() {
+  $("prog").textContent = `Point ${Math.min(qi + 1, deck.length)} / ${deck.length}`;
+  const ok = results.reduce((s, r) => s + r.m.filter(Boolean).length, 0), tot = results.reduce((s, r) => s + r.m.length, 0);
+  $("scoreLive").textContent = `Score : ${ok} / ${tot}`;
+}
+function nextPoint() {
+  if (qi >= deck.length) return finish();
+  const i = deck[qi];
+  cur = {i, opts: fields.map(f => mode === "qcm" ? options(f, i) : null), choice: fields.map(() => -1), marks: fields.map(() => true)};
+  $("recap").classList.add("hidden");
+  $("questions").innerHTML = fields.map((f, k) => mode === "qcm"
+    ? `<div class="q${f.long ? " long" : ""}" data-k="${k}"><div class="qlab"><span>${f.lab}</span><span class="res"></span></div><div class="opts">${cur.opts[k].map((o, j) => `<button type="button" class="opt" data-k="${k}" data-j="${j}" aria-pressed="false">${o.html}</button>`).join("")}</div></div>`
+    : `<div class="q${f.long ? " long" : ""}" data-k="${k}"><div class="qlab"><span>${f.lab}</span></div><div class="self"><span class="val">?</span><button type="button" class="mark hidden" data-k="${k}">✓</button></div></div>`).join("");
+  document.querySelectorAll("#questions .opt").forEach(b => b.onclick = () => {
+    if (phase !== "answering") return;
+    const k = +b.dataset.k; cur.choice[k] = +b.dataset.j;
+    document.querySelectorAll(`#questions .opt[data-k="${k}"]`).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    setPhase("answering");
+  });
+  document.querySelectorAll("#questions .mark").forEach(m => m.onclick = () => { const k = +m.dataset.k; cur.marks[k] = !cur.marks[k]; m.setAttribute("aria-pressed", String(cur.marks[k])); m.textContent = cur.marks[k] ? "✓" : "✗"; });
+  setPhase("answering");
+  drawCircle($("circle"), {point: i});
+  if (chrono) startTimer();
+}
+function setPhase(p) {
+  phase = p;
+  const b = $("mainBtn");
+  if (p === "answering") {
+    b.textContent = mode === "qcm" ? "Vérifier" : "Voir la correction";
+    b.disabled = mode === "qcm" && cur.choice.some(c => c < 0) && !chrono;
+  } else if (p === "checked") { b.textContent = qi + 1 >= deck.length ? "Voir le bilan" : "Point suivant"; b.disabled = false; }
+  updateStatus();
+}
+function startTimer() {
+  const dur = chrono * 1000, t0 = performance.now(), token = ++timerToken;
+  const loop = (now) => {
+    if (token !== timerToken || phase !== "answering") return;
+    const left = Math.min(dur, Math.max(0, dur - (now - t0)));
+    $("bar").style.width = (left / dur * 100) + "%";
+    $("bar").style.background = left / dur > 0.5 ? "var(--good)" : left / dur > 0.2 ? "var(--yellow)" : "var(--bad)";
+    if (left <= 0) return check();
+    timerRaf = requestAnimationFrame(loop);
+  };
+  timerRaf = requestAnimationFrame(loop);
+}
+function check() {
+  timerToken++; cancelAnimationFrame(timerRaf);
+  const p = P[cur.i];
+  if (mode === "qcm") {
+    fields.forEach((f, k) => {
+      const ok = cur.choice[k] >= 0 && cur.opts[k][cur.choice[k]].ok;
+      cur.marks[k] = ok;
+      const q = document.querySelector(`#questions .q[data-k="${k}"]`);
+      q.classList.add(ok ? "right" : "wrong");
+      q.querySelector(".res").innerHTML = ok ? '<span class="ok">✓</span>' : `<span class="ko">${cur.choice[k] < 0 ? "pas de réponse" : "✗"}</span>`;
+      q.querySelectorAll(".opt").forEach((b, j) => { b.disabled = true; if (cur.opts[k][j].ok) b.classList.add("good"); else if (j === cur.choice[k]) b.classList.add("bad"); });
+    });
+  } else {
+    fields.forEach((f, k) => {
+      const q = document.querySelector(`#questions .q[data-k="${k}"]`);
+      q.querySelector(".val").innerHTML = f.f(p, true);
+      const m = q.querySelector(".mark"); m.classList.remove("hidden"); m.setAttribute("aria-pressed", "true");
+    });
+  }
+  const mes = mesHTML(p, true);
+  $("recap").innerHTML = `θ = <span class="f">${mesHTML(p)}</span> et M a pour coordonnées (cos θ ; sin θ) :<br><span class="f">M(${trig(Math.cos(p.a), true)} ; ${trig(Math.sin(p.a), true)})</span>`;
+  $("recap").classList.remove("hidden");
+  drawCircle($("circle"), {point: cur.i, reveal: cur.i});
+  setPhase("checked");
+}
+function next() {
+  results.push({i: cur.i, m: cur.marks.slice()});
+  qi++; phase = "next";
+  nextPoint();
+}
+function mainAction() {
+  if (phase === "answering") check();
+  else if (phase === "checked") next();
+}
+
+/* ---------- Bilan ---------- */
+function finish() {
+  timerToken++; cancelAnimationFrame(timerRaf);
+  if (phase === "checked" && results.length === qi) { results.push({i: cur.i, m: cur.marks.slice()}); qi++; }
+  phase = "summary"; show("summary");
+  const ok = results.reduce((s, r) => s + r.m.filter(Boolean).length, 0), tot = results.reduce((s, r) => s + r.m.length, 0);
+  $("sumScore").textContent = tot ? Math.round(ok / tot * 100) + " %" : "—";
+  $("sumDetail").textContent = `${ok} réponses justes sur ${tot} (${results.length} point${results.length > 1 ? "s" : ""})`;
+  const c = (b) => b ? '<span class="ok">✓</span>' : '<span class="ko">✗</span>';
+  $("sumTable").innerHTML = "<thead><tr><th>Point</th>" + fields.map(f => `<th>${f.short}</th>`).join("") + "<th class='num'>Note</th></tr></thead><tbody>" +
+    results.map(r => `<tr><td style="font-family:var(--font-display);font-size:1.2rem">${mesHTML(P[r.i])}</td>${r.m.map(x => `<td>${c(x)}</td>`).join("")}<td class="num">${r.m.filter(Boolean).length} / ${r.m.length}</td></tr>`).join("") + "</tbody>";
+  const miss = {};
+  results.forEach(r => { const k = r.m.filter(x => !x).length; if (k) miss[r.i] = (miss[r.i] || 0) + k; });
+  const order = Object.keys(miss).sort((a, b) => miss[b] - miss[a]).map(Number);
+  $("missed").innerHTML = order.length ? order.map(i => `<div style="font-size:1.1rem;padding:8px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:10px"><span style="font-family:var(--font-display);font-size:1.3rem;color:var(--chalk)">θ = ${mesHTML(P[i])}</span><span class="ko">${miss[i]} erreur${miss[i] > 1 ? "s" : ""}</span></div><div style="color:var(--chalk)">cos θ = ${trig(Math.cos(P[i].a), true)}, sin θ = ${trig(Math.sin(P[i].a), true)}</div></div>`).join("") : "Aucune erreur : bravo ! Essaie avec un chrono plus court.";
+  lastDeckOpts = order;
+  $("redoBtn").classList.toggle("hidden", !order.length);
+  if (tot) {
+    let h = []; try { h = JSON.parse(store.get(KEY + "hist") || "[]"); } catch (e) {}
+    const d = new Date();
+    h.push({date: `${d.getDate()}/${d.getMonth() + 1} ${d.getHours()}h${String(d.getMinutes()).padStart(2, "0")}`, mode, chrono, ok, tot});
+    store.set(KEY + "hist", JSON.stringify(h.slice(-30))); renderHist();
+  }
+}
+
+/* ---------- Évènements ---------- */
+const mk = (box, pre, list, defOn) => list.forEach(f => {
+  const l = document.createElement("label"); l.className = "check";
+  l.innerHTML = `<input type="checkbox" id="${pre}${f.id}"${defOn(f) ? " checked" : ""}> ${f.nom}`;
+  $(box).appendChild(l);
+});
+mk("fams", "f_", FAMS, () => true);
+mk("qs", "q_", FIELDS, () => true);
+const sf = store.get(KEY + "fams"), sq = store.get(KEY + "qs");
+if (sf) FAMS.forEach(f => { $("f_" + f.id).checked = sf.split(",").includes(f.id); });
+if (sq) FIELDS.forEach(f => { $("q_" + f.id).checked = sq.split(",").includes(f.id); });
+["mode", "chrono", "nbq"].forEach(k => { const v = store.get(KEY + k); if (v) $(k).value = v; });
+document.querySelectorAll("#setup input, #setup select").forEach(el => el.addEventListener("change", updateInfo));
+$("startBtn").onclick = () => startSeries();
+$("mainBtn").onclick = mainAction;
+$("endBtn").onclick = finish;
+$("againBtn").onclick = () => startSeries();
+$("redoBtn").onclick = () => startSeries(lastDeckOpts);
+$("setupBtn").onclick = () => { show("setup"); updateInfo(); };
+document.addEventListener("keydown", (e) => {
+  if ($("quiz").classList.contains("hidden") || e.target.matches("input, select")) return;
+  if (e.key === "Enter") { e.preventDefault(); if (!$("mainBtn").disabled) mainAction(); }
+});
+const ro = new ResizeObserver(() => {
+  if (!$("quiz").classList.contains("hidden") && cur) drawCircle($("circle"), {point: cur.i, reveal: phase === "checked" ? cur.i : null});
+  else if (!$("setup").classList.contains("hidden")) drawCircle($("preview"), {highlightSet: pool()});
+});
+ro.observe(document.body);
+renderHist(); updateInfo();
+}
+</script>
+</body>
+</html>

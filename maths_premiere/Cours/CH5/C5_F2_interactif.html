@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapitre 5 – Fiche 2 : cosinus et sinus d'un réel (interactif)</title>
+<style>
+  :root{--vert:#1b8a3a;--rouge:#d6322b;--bleu:#1f5fa8;--orange:#d9741a;--violet:#7a3fa0;--gris:#666;--fond:#f6f8fb;--cadre:#cfd8e3;}
+  *{box-sizing:border-box}
+  body{font-family:Georgia,"Times New Roman",serif;margin:0;background:var(--fond);color:#1c1c1c}
+  header{background:#0b5d75;color:#fff;padding:14px 22px}
+  header h1{margin:0;font-size:1.25rem;font-weight:600}
+  header p{margin:4px 0 0;font-size:.9rem;opacity:.9}
+  nav{display:flex;gap:6px;padding:10px 22px 0;flex-wrap:wrap}
+  nav button{font:inherit;font-size:.92rem;padding:8px 12px;border:1px solid var(--cadre);border-bottom:none;border-radius:8px 8px 0 0;background:#e4eaf2;cursor:pointer}
+  nav button.on{background:#fff;font-weight:700;color:#0b5d75}
+  main{background:#fff;border:1px solid var(--cadre);margin:0 22px 22px;padding:16px;border-radius:0 8px 8px 8px}
+  section{display:none}
+  section.on{display:block}
+  .grille{display:grid;grid-template-columns:minmax(320px,1.15fr) minmax(300px,1fr);gap:20px;align-items:start}
+  @media(max-width:860px){.grille{grid-template-columns:1fr}}
+  svg{width:100%;height:auto;background:#fff;border:1px solid var(--cadre);border-radius:6px;touch-action:none}
+  svg text{font-family:Georgia,serif}
+  .ctrl{margin:0 0 14px}
+  .ctrl label{display:block;font-weight:700;margin-bottom:4px}
+  .ctrl input[type=range]{width:100%}
+  .val{font-family:Consolas,monospace;color:var(--bleu)}
+  .boutons{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+  .boutons button,.btn{font:inherit;font-size:.9rem;padding:4px 10px;border:1px solid var(--cadre);border-radius:6px;background:#f1f5fa;cursor:pointer}
+  .boutons button:hover,.btn:hover{background:#dfe8f3}
+  .boutons button.on{background:#0b5d75;color:#fff;border-color:#0b5d75}
+  .res{background:var(--fond);border:1px solid var(--cadre);border-radius:6px;padding:10px 12px;line-height:1.8}
+  .res b{color:#0b5d75}
+  .frac{display:inline-block;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+  .frac>span{display:block;padding:0 2px}
+  .frac>span:first-child{border-bottom:1px solid currentColor}
+  .pos{color:var(--vert);font-weight:700}
+  .neg{color:var(--rouge);font-weight:700}
+  .cc{color:var(--bleu);font-weight:700}
+  .ss{color:var(--orange);font-weight:700}
+  .approx{color:var(--gris);font-size:.85em}
+  .note{font-size:.88rem;color:var(--gris);margin-top:10px}
+  table{border-collapse:collapse;margin-top:8px;font-size:1rem}
+  td,th{border:1px solid var(--cadre);padding:6px 10px;text-align:center;min-width:64px}
+  th{background:#eef3f9}
+  td.cache{background:#fff8e1;cursor:pointer;color:#b58900;font-weight:700}
+  td.cache:hover{background:#ffefb5}
+  select{font:inherit;padding:3px 6px}
+  .opts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+  .opts button{font:inherit;min-width:58px;padding:6px 8px;border:1px solid var(--cadre);border-radius:6px;background:#f1f5fa;cursor:pointer}
+  .opts button.sel{background:#0b5d75;color:#fff}
+  .opts button.ok{background:#cfeed8;border-color:var(--vert)}
+  .opts button.ko{background:#f7d3d0;border-color:var(--rouge)}
+  details{margin-top:10px}
+  summary{cursor:pointer;font-weight:700;color:#0b5d75}
+</style>
+</head>
+<body>
+<header>
+  <h1>Chapitre 5 – Trigonométrie – Fiche 2 : cosinus et sinus d'un réel</h1>
+  <p>Visualisations interactives : définition, valeurs remarquables, relation cos² + sin² = 1, symétries du cercle.</p>
+</header>
+<nav>
+  <button data-t="t1" class="on">1. Cosinus et sinus d'un réel</button>
+  <button data-t="t2">2. Valeurs remarquables</button>
+  <button data-t="t3">3. cos² + sin² = 1 et signes</button>
+  <button data-t="t4">4. Calculer sin x connaissant cos x</button>
+  <button data-t="t5">5. Symétries du cercle</button>
+  <button data-t="t6">6. Entraînement</button>
+</nav>
+<main>
+<div style="margin:0 0 12px"><label><input type="checkbox" id="grid" checked> Quadrillage (½, √2/2, √3/2, 1) et bissectrices en pointillés</label></div>
+
+<!-- ======================= ONGLET 1 ======================= -->
+<section id="t1" class="on">
+  <div class="grille">
+    <svg id="svg1" viewBox="0 0 440 440" role="img" aria-label="Cosinus et sinus d'un réel"></svg>
+    <div>
+      <div class="ctrl">
+        <label>Le réel <i>x</i> = <span class="val" id="x1v"></span></label>
+        <input type="range" id="x1" min="-6.28" max="6.28" step="any" value="1.0471975511965976">
+        <div class="boutons" id="snaps1"></div>
+        <p class="note">Tu peux aussi faire glisser le point <i>M</i> sur le cercle.</p>
+      </div>
+      <div class="res" id="res1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ONGLET 2 ======================= -->
+<section id="t2">
+  <div class="grille">
+    <svg id="svg2" viewBox="0 0 440 440" role="img" aria-label="Valeurs remarquables"></svg>
+    <div>
+      <div class="ctrl">
+        <label>Démonstration pour</label>
+        <div class="boutons" id="btn2"></div>
+      </div>
+      <div class="res" id="res2"></div>
+      <h3 style="margin:16px 0 4px;color:#0b5d75">Le tableau à connaître</h3>
+      <p class="note" style="margin-top:0">Clique sur une case pour la dévoiler. Essaie de la deviner avant !</p>
+      <div id="tab2"></div>
+      <div class="boutons"><button id="show2">Tout afficher</button><button id="hide2">Tout masquer</button></div>
+      <p class="note">Remarque : la ligne du sinus est la ligne du cosinus lue à l'envers.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ONGLET 3 ======================= -->
+<section id="t3">
+  <div class="grille">
+    <svg id="svg3" viewBox="0 0 440 440" role="img" aria-label="Relation cos² + sin² = 1 et signes"></svg>
+    <div>
+      <div class="ctrl">
+        <label>Le réel <i>x</i> = <span class="val" id="x3v"></span></label>
+        <input type="range" id="x3" min="-3.1415926535" max="3.1415926535" step="any" value="2.0943951023931953">
+        <div class="boutons" id="snaps3"></div>
+      </div>
+      <div class="res" id="res3"></div>
+      <p class="note">Le triangle <i>OHM</i> est rectangle en <i>H</i> et son hypoténuse <i>OM</i> vaut 1 : c'est le théorème de Pythagore. Le signe de cos <i>x</i> se lit sur la moitié du plan (droite ou gauche de l'axe des ordonnées), celui de sin <i>x</i> selon que <i>M</i> est au-dessus ou au-dessous de l'axe des abscisses : <span class="pos">vert = positif</span>, <span class="neg">rouge = négatif</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ONGLET 4 ======================= -->
+<section id="t4">
+  <div class="grille">
+    <svg id="svg4" viewBox="0 0 440 440" role="img" aria-label="Calculer sin x connaissant cos x"></svg>
+    <div>
+      <div class="ctrl">
+        <label>On connaît cos <i>x</i> = <span class="val" id="c4v"></span></label>
+        <div>Dénominateur : <select id="q4"></select></div>
+        <input type="range" id="p4" min="-5" max="5" step="1" value="3" style="margin-top:6px">
+        <div class="boutons" id="snaps4"></div>
+      </div>
+      <div class="ctrl">
+        <label>On sait aussi que</label>
+        <div class="boutons" id="int4"></div>
+      </div>
+      <div class="res" id="res4"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ONGLET 5 ======================= -->
+<section id="t5">
+  <div class="grille">
+    <svg id="svg5" viewBox="0 0 440 440" role="img" aria-label="Symétries du cercle trigonométrique"></svg>
+    <div>
+      <div class="ctrl">
+        <label>Le réel <i>x</i> = <span class="val" id="x5v"></span></label>
+        <input type="range" id="x5" min="-3.1415926535" max="3.1415926535" step="any" value="0.5235987755982988">
+        <div class="boutons" id="snaps5"></div>
+      </div>
+      <div class="ctrl">
+        <label>Le réel associé</label>
+        <div class="boutons" id="sym5"></div>
+        <label style="font-weight:400;margin-top:8px"><input type="checkbox" id="rect5"> Afficher les quatre points <i>x</i>, −<i>x</i>, π − <i>x</i>, π + <i>x</i> (le rectangle)</label>
+      </div>
+      <div class="res" id="res5"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ONGLET 6 ======================= -->
+<section id="t6">
+  <div class="grille">
+    <svg id="svg6" viewBox="0 0 440 440" role="img" aria-label="Entraînement"></svg>
+    <div>
+      <div class="ctrl">
+        <label>Niveau</label>
+        <div class="boutons" id="niv6"></div>
+      </div>
+      <div style="font-size:1.15rem;margin:6px 0">Donner cos et sin de <b id="q6x"></b></div>
+      <div><b class="cc">cos <i>x</i></b> =</div>
+      <div class="opts" id="oc6"></div>
+      <div><b class="ss">sin <i>x</i></b> =</div>
+      <div class="opts" id="os6"></div>
+      <div class="boutons"><button id="ver6">Vérifier</button><button id="nxt6">Nouveau réel</button></div>
+      <div class="res" id="res6" style="margin-top:10px"></div>
+      <p class="note" id="score6"></p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+const PI = Math.PI, NS = "http://www.w3.org/2000/svg";
+const CX = 220, CY = 220, S = 150;
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, s, o){
+  o = o || {};
+  const t = el("text", {x:x, y:y, "text-anchor":o.anchor||"middle", "font-size":o.size||15,
+    fill:o.fill||"#222", "font-style":o.style||"normal", "font-weight":o.weight||"normal"}, parent);
+  t.textContent = s;
+  return t;
+}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a;}
+function clean(v){ return Math.abs(v)<1e-9 ? 0 : v; }
+function dec(x,n){ return clean(x).toFixed(n).replace(".",",").replace("-","−"); }
+function frac(num,den){ return '<span class="frac"><span>'+num+'</span><span>'+den+'</span></span>'; }
+function piTxt(n,d){
+  if(n===0) return "0";
+  const g=gcd(n,d); n/=g; d/=g;
+  const s=n<0?"−":""; const a=Math.abs(n); const num=a===1?"π":a+"π";
+  return d===1 ? s+num : s+num+"/"+d;
+}
+function piHTML(n,d){
+  if(n===0) return "0";
+  const g=gcd(n,d); n/=g; d/=g;
+  const s=n<0?"−":""; const a=Math.abs(n); const num=a===1?"π":a+"π";
+  return d===1 ? s+num : s+frac(num,d);
+}
+function twelfth(x){ const k=x/PI*12, n=Math.round(k); return Math.abs(k-n)<1e-6 ? n : null; }
+function xHTML(x){ const n=twelfth(x); return n!==null ? piHTML(n,12) : dec(x,2); }
+function xFull(x){ const n=twelfth(x); return n!==null ? piHTML(n,12)+' <span class="approx">≈ '+dec(x,2)+'</span>' : dec(x,2); }
+function xTxt(x){ const n=twelfth(x); return n!==null ? piTxt(n,12) : dec(x,2); }
+function norm(x){ let y=x%(2*PI); if(y>PI) y-=2*PI; if(y<=-PI+1e-12) y+=2*PI; return y; }
+// valeur exacte (remarquable) en HTML, ou null
+function exHTML(v){
+  const a=Math.abs(v), s=v<0?"−":"";
+  if(a<1e-9) return "0";
+  if(Math.abs(a-1)<1e-9) return s+"1";
+  if(Math.abs(a-.5)<1e-9) return s+frac(1,2);
+  if(Math.abs(a-Math.SQRT1_2)<1e-9) return s+frac("√2",2);
+  if(Math.abs(a-Math.sqrt(3)/2)<1e-9) return s+frac("√3",2);
+  return null;
+}
+function valHTML(v){
+  const e=exHTML(v);
+  return e ? e+' <span class="approx">≈ '+dec(v,3)+'</span>' : dec(v,3);
+}
+function P(x){ return [CX+S*Math.cos(x), CY-S*Math.sin(x)]; }
+let GRID=true;
+const GV=[.5,Math.SQRT1_2,Math.sqrt(3)/2,1], GL=["½","√2/2","√3/2","1"];
+function grille(svg){
+  const E=S+28;
+  GV.forEach((g,i)=>{ [1,-1].forEach(sg=>{
+    const d=sg*g*S, lab=(sg<0?"−":"")+GL[i];
+    el("line",{x1:CX+d,y1:CY-E,x2:CX+d,y2:CY+E,stroke:"#cdd7e4","stroke-width":1},svg);
+    el("line",{x1:CX-E,y1:CY-d,x2:CX+E,y2:CY-d,stroke:"#cdd7e4","stroke-width":1},svg);
+    txt(svg,CX+d,CY+((i%2)?24:12),lab,{size:10,fill:"#6b7b90"});
+    txt(svg,CX-5,CY-d+3,lab,{size:10,fill:"#6b7b90",anchor:"end"});
+  }); });
+  const B=S+24;
+  el("line",{x1:CX-B,y1:CY+B,x2:CX+B,y2:CY-B,stroke:"#7d7d7d","stroke-width":1.3,"stroke-dasharray":"6 4"},svg);
+  el("line",{x1:CX-B,y1:CY-B,x2:CX+B,y2:CY+B,stroke:"#7d7d7d","stroke-width":1.3,"stroke-dasharray":"6 4"},svg);
+  txt(svg,CX+B+2,CY-B-4,"y = x",{size:11,fill:"#666",anchor:"end"});
+  txt(svg,CX+B+2,CY+B+12,"y = −x",{size:11,fill:"#666",anchor:"end"});
+  // points remarquables (multiples de pi/6 et pi/4)
+  for(let k=0;k<24;k++){ if(k%2===0||k%3===0){ const [px,py]=P(k*PI/12);
+    el("circle",{cx:px,cy:py,r:2.6,fill:"#9aa8bd"},svg); } }
+}
+function cercle(svg, labels){
+  if(GRID) grille(svg);
+  el("circle",{cx:CX,cy:CY,r:S,fill:"none",stroke:"#222","stroke-width":1.6},svg);
+  el("line",{x1:CX-S-28,y1:CY,x2:CX+S+28,y2:CY,stroke:"#333","stroke-width":1},svg);
+  el("line",{x1:CX,y1:CY+S+28,x2:CX,y2:CY-S-28,stroke:"#333","stroke-width":1},svg);
+  if(labels!==false){
+    txt(svg,CX+S+14,CY+17,"I",{style:"italic"});
+    txt(svg,CX+14,CY-S-8,"J",{style:"italic"});
+    txt(svg,CX-S-12,CY+17,"I′",{style:"italic"});
+    txt(svg,CX+16,CY+S+20,"J′",{style:"italic"});
+    txt(svg,CX-9,CY+16,"O",{style:"italic"});
+  }
+}
+function arcPath(a0,a1,r){
+  const [x0,y0]=[CX+r*Math.cos(a0),CY-r*Math.sin(a0)];
+  const [x1,y1]=[CX+r*Math.cos(a1),CY-r*Math.sin(a1)];
+  const d=a1-a0, large=Math.abs(d)>PI?1:0, sweep=d>0?0:1;
+  return "M"+x0+" "+y0+" A"+r+" "+r+" 0 "+large+" "+sweep+" "+x1+" "+y1;
+}
+function snapButtons(box, list, setter){
+  list.forEach(n=>{ // n est un multiple de pi/12
+    const b=document.createElement("button"); b.innerHTML=piHTML(n,12);
+    b.onclick=()=>setter(n*PI/12); box.appendChild(b);
+  });
+}
+function clear(svg){ while(svg.firstChild) svg.removeChild(svg.firstChild); }
+
+/* ---------- quadrillage ---------- */
+document.getElementById("grid").addEventListener("change",e=>{
+  GRID=e.target.checked;
+  ["x1","x3","x5","p4"].forEach(id=>document.getElementById(id).dispatchEvent(new Event("input")));
+  const b=document.querySelector("#btn2 button.on"); if(b) b.click();
+  if(window.redraw6) window.redraw6();
+});
+/* ---------- navigation ---------- */
+document.querySelectorAll("nav button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+    document.querySelectorAll("main section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t));
+  });
+});
+
+/* =========================================================
+   ONGLET 1 : définition
+   ========================================================= */
+(function(){
+  const svg=document.getElementById("svg1"), sl=document.getElementById("x1");
+  const SNAP=[0,2,3,4,6,8,9,12,-3,-6,-12,18,24];
+  function draw(){
+    const x=parseFloat(sl.value), c=Math.cos(x), s=Math.sin(x);
+    document.getElementById("x1v").innerHTML=xFull(x);
+    clear(svg); cercle(svg);
+    // graduations ±1
+    const [mx,my]=P(x), hx=CX+S*c, ky=CY-S*s;
+    // arc parcouru
+    if(Math.abs(x)>0.005){
+      if(Math.abs(x)>6.282) el("circle",{cx:CX,cy:CY,r:S,fill:"none",stroke:"#7a3fa0","stroke-width":4,opacity:.5},svg);
+      else el("path",{d:arcPath(0,x,S),fill:"none",stroke:"#7a3fa0","stroke-width":4,opacity:.55},svg);
+    }
+    // triangle OHM
+    el("polygon",{points:CX+","+CY+" "+hx+","+CY+" "+mx+","+my,fill:"rgba(31,95,168,.08)",stroke:"none"},svg);
+    // projections
+    el("line",{x1:mx,y1:my,x2:hx,y2:CY,stroke:"#d9741a","stroke-width":1.5,"stroke-dasharray":"5 4"},svg);
+    el("line",{x1:mx,y1:my,x2:CX,y2:ky,stroke:"#1f5fa8","stroke-width":1.5,"stroke-dasharray":"5 4"},svg);
+    // cos sur l'axe des abscisses, sin sur l'axe des ordonnées
+    el("line",{x1:CX,y1:CY,x2:hx,y2:CY,stroke:"#1f5fa8","stroke-width":5,"stroke-linecap":"round"},svg);
+    el("line",{x1:CX,y1:CY,x2:CX,y2:ky,stroke:"#d9741a","stroke-width":5,"stroke-linecap":"round"},svg);
+    el("line",{x1:CX,y1:CY,x2:mx,y2:my,stroke:"#999","stroke-width":1.2},svg);
+    // étiquettes
+    if(Math.abs(c)>0.12) txt(svg,(CX+hx)/2,CY+(s>=0?18:-8),"cos x",{fill:"#1f5fa8",weight:"bold",size:14});
+    if(Math.abs(s)>0.12) txt(svg,CX+(c>=0?-8:8),(CY+ky)/2+5,"sin x",{fill:"#d9741a",weight:"bold",size:14,anchor:c>=0?"end":"start"});
+    el("circle",{cx:hx,cy:CY,r:4,fill:"#1f5fa8"},svg);
+    el("circle",{cx:CX,cy:ky,r:4,fill:"#d9741a"},svg);
+    // point M
+    const ox=c>=0?14:-14, oy=s>=0?-12:20;
+    el("circle",{cx:mx,cy:my,r:7,fill:"#7a3fa0",stroke:"#fff","stroke-width":2,style:"cursor:grab"},svg);
+    txt(svg,mx+ox,my+oy,"M",{style:"italic",weight:"bold",fill:"#7a3fa0",size:17});
+    // résultat
+    const aigu = x>0.0001 && x<PI/2-0.0001;
+    document.getElementById("res1").innerHTML=
+      "Le point-image de <i>x</i> est <b>M</b>(<span class='cc'>cos <i>x</i></span> ; <span class='ss'>sin <i>x</i></span>).<br>"+
+      "<span class='cc'>cos <i>x</i></span> = abscisse de <i>M</i> = "+valHTML(c)+"<br>"+
+      "<span class='ss'>sin <i>x</i></span> = ordonnée de <i>M</i> = "+valHTML(s)+
+      (aigu ? "<br><span class='approx'>Ici 0 &lt; <i>x</i> &lt; π/2 : dans le triangle <i>OHM</i> rectangle en <i>H</i> d'hypoténuse 1, cos <i>x</i> = <i>OH</i> et sin <i>x</i> = <i>HM</i>, comme pour un angle aigu.</span>" : "");
+  }
+  sl.oninput=draw;
+  snapButtons(document.getElementById("snaps1"),SNAP,v=>{sl.value=v;draw();});
+  // glisser M
+  let drag=false;
+  function pos(e){ const r=svg.getBoundingClientRect(); const k=440/r.width;
+    return [(e.clientX-r.left)*k,(e.clientY-r.top)*k]; }
+  svg.addEventListener("pointerdown",e=>{drag=true;svg.setPointerCapture(e.pointerId);move(e);});
+  svg.addEventListener("pointermove",e=>{if(drag)move(e);});
+  svg.addEventListener("pointerup",()=>{drag=false;});
+  function move(e){ const [px,py]=pos(e); let a=Math.atan2(CY-py,px-CX);
+    sl.value=Math.round(a*100)/100; draw(); }
+  draw();
+})();
+
+/* =========================================================
+   ONGLET 2 : valeurs remarquables
+   ========================================================= */
+(function(){
+  const svg=document.getElementById("svg2"), res=document.getElementById("res2");
+  const cas=[{k:3,t:"π/4"},{k:4,t:"π/3"},{k:2,t:"π/6"}];
+  let cur=0;
+  const box=document.getElementById("btn2");
+  cas.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c.t;
+    b.onclick=()=>{cur=i;draw();};box.appendChild(b);});
+  function draw(){
+    [...box.children].forEach((b,i)=>b.classList.toggle("on",i===cur));
+    const k=cas[cur].k, x=k*PI/12, c=Math.cos(x), s=Math.sin(x);
+    clear(svg); cercle(svg);
+    const [mx,my]=P(x), hx=CX+S*c;
+    el("polygon",{points:CX+","+CY+" "+hx+","+CY+" "+mx+","+my,fill:"rgba(31,95,168,.10)",stroke:"#1f5fa8","stroke-width":1.5},svg);
+    el("line",{x1:CX,y1:CY,x2:mx,y2:my,stroke:"#7a3fa0","stroke-width":2},svg);
+    el("circle",{cx:mx,cy:my,r:6,fill:"#7a3fa0"},svg);
+    txt(svg,mx+14,my-10,"M",{style:"italic",weight:"bold",fill:"#7a3fa0",size:17});
+    txt(svg,hx,CY+(GRID?38:18),"H",{style:"italic",size:15});
+    el("path",{d:arcPath(0,x,30),fill:"none",stroke:"#222","stroke-width":1.2},svg);
+    txt(svg,CX+46,CY-9,cas[cur].t,{size:14,anchor:"start"});
+    if(cur===0){ // π/4 : OHM rectangle isocèle
+      el("rect",{x:hx-8,y:CY-8,width:8,height:8,fill:"none",stroke:"#222"},svg);
+      txt(svg,(CX+hx)/2,CY+18,"c",{fill:"#1f5fa8",style:"italic"});
+      txt(svg,hx+10,(CY+my)/2+5,"c",{fill:"#d9741a",style:"italic",anchor:"start"});
+      res.innerHTML="<b>Valeurs en π/4.</b> Le triangle <i>OHM</i> est rectangle en <i>H</i>, et son angle en <i>O</i> vaut 45° : il est isocèle, donc <i>OH</i> = <i>HM</i>, soit cos <i>x</i> = sin <i>x</i> = <i>c</i>.<br>"+
+        "Pythagore : <i>c</i>² + <i>c</i>² = 1, donc 2<i>c</i>² = 1 et <i>c</i> = "+frac("√2",2)+" (car <i>c</i> &gt; 0).<br>"+
+        "<span class='cc'>cos π/4</span> = <span class='ss'>sin π/4</span> = "+frac("√2",2);
+    } else if(cur===1){ // π/3 : OIM équilatéral
+      const [ix,iy]=[CX+S,CY];
+      el("line",{x1:ix,y1:iy,x2:mx,y2:my,stroke:"#d9741a","stroke-width":2},svg);
+      el("rect",{x:hx-8,y:CY-8,width:8,height:8,fill:"none",stroke:"#222"},svg);
+      txt(svg,(CX+hx)/2,CY+18,"½",{fill:"#1f5fa8",size:14});
+      txt(svg,(hx+ix)/2,CY+18,"½",{fill:"#1f5fa8",size:14});
+      res.innerHTML="<b>Valeurs en π/3.</b> Le triangle <i>OIM</i> est isocèle en <i>O</i> (<i>OI</i> = <i>OM</i> = 1) avec un angle de 60° : il est équilatéral. Sa hauteur [<i>MH</i>] coupe [<i>OI</i>] en son milieu, donc cos π/3 = <i>OH</i> = "+frac(1,2)+".<br>"+
+        "Pythagore : sin² π/3 = 1 − "+frac(1,4)+" = "+frac(3,4)+" et sin π/3 &gt; 0, donc sin π/3 = "+frac("√3",2)+".";
+    } else { // π/6 : symétrique de π/3 par rapport à y = x
+      const [dx,dy]=[CX+S*0.9,CY-S*0.9];
+      if(!GRID){ el("line",{x1:CX-S*.95,y1:CY+S*.95,x2:dx,y2:dy,stroke:"#999","stroke-width":1,"stroke-dasharray":"5 4"},svg);
+      txt(svg,dx-4,dy-6,"y = x",{fill:"#777",size:13,anchor:"end"}); }
+      const [qx,qy]=P(PI/3);
+      el("circle",{cx:qx,cy:qy,r:5,fill:"#d9741a"},svg);
+      txt(svg,qx+10,qy-8,"M′",{style:"italic",fill:"#d9741a",size:15});
+      res.innerHTML="<b>Valeurs en π/6.</b> Le point-image de π/6 est le symétrique de celui de π/3 par rapport à la droite d'équation <i>y</i> = <i>x</i> (les angles 30° et 60° se complètent à 90°) : on échange abscisse et ordonnée.<br>"+
+        "<span class='cc'>cos π/6</span> = <span class='ss'>sin π/3</span> = "+frac("√3",2)+" &nbsp; et &nbsp; <span class='ss'>sin π/6</span> = <span class='cc'>cos π/3</span> = "+frac(1,2)+".";
+    }
+  }
+  // tableau à dévoiler
+  const xs=[0,2,3,4,6]; // multiples de pi/12
+  const tab=document.getElementById("tab2");
+  function buildTab(){
+    let h="<table><tr><th><i>x</i></th>"+xs.map(n=>"<th>"+piHTML(n,12)+"</th>").join("")+"</tr>";
+    ["cos","sin"].forEach((f,r)=>{
+      h+="<tr><th>"+f+" <i>x</i></th>"+xs.map((n,i)=>{
+        const v=r===0?Math.cos(n*PI/12):Math.sin(n*PI/12);
+        return "<td class='cache' data-h='"+exHTML(v).replace(/'/g,"&#39;")+"'>?</td>";}).join("")+"</tr>";
+    });
+    tab.innerHTML=h+"</table>";
+    tab.querySelectorAll("td.cache").forEach(td=>td.onclick=()=>{
+      if(td.classList.contains("cache")){td.classList.remove("cache");td.innerHTML=td.dataset.h;}
+      else{td.classList.add("cache");td.textContent="?";}
+    });
+  }
+  document.getElementById("show2").onclick=()=>tab.querySelectorAll("td").forEach(td=>{td.classList.remove("cache");td.innerHTML=td.dataset.h;});
+  document.getElementById("hide2").onclick=()=>tab.querySelectorAll("td").forEach(td=>{td.classList.add("cache");td.textContent="?";});
+  buildTab(); draw();
+})();
+
+/* =========================================================
+   ONGLET 3 : cos² + sin² = 1 et signes
+   ========================================================= */
+(function(){
+  const svg=document.getElementById("svg3"), sl=document.getElementById("x3");
+  const SNAP=[0,2,3,4,6,8,9,12,-2,-3,-4,-6,-8,-9,-12];
+  function sg(v){ return v>1e-9?'<span class="pos">positif</span>':(v<-1e-9?'<span class="neg">négatif</span>':'nul'); }
+  function draw(){
+    const x=parseFloat(sl.value), c=Math.cos(x), s=Math.sin(x);
+    document.getElementById("x3v").innerHTML=xFull(x);
+    clear(svg);
+    // quadrants colorés selon le signe de cos (gauche/droite) : fond léger
+    const col=(v)=>v>=0?"rgba(27,138,58,.10)":"rgba(214,50,43,.10)";
+    el("rect",{x:CX,y:CY-S-28,width:S+28,height:2*S+56,fill:"rgba(27,138,58,.08)"},svg);
+    el("rect",{x:CX-S-28,y:CY-S-28,width:S+28,height:2*S+56,fill:"rgba(214,50,43,.08)"},svg);
+    // signes des quatre quadrants
+    [[1,1,"+","+"],[-1,1,"−","+"],[-1,-1,"−","−"],[1,-1,"+","−"]].forEach(q=>{
+      txt(svg,CX+q[0]*S*0.80,CY-q[1]*S*0.80+5,"( "+q[2]+" ; "+q[3]+" )",{size:14,fill:"#555",weight:"bold"});
+    });
+    txt(svg,CX,CY-S-34,"(signe de cos x ; signe de sin x)",{size:12,fill:"#777"});
+    cercle(svg,false);
+    const [mx,my]=P(x), hx=CX+S*c;
+    // triangle et côtés
+    el("polygon",{points:CX+","+CY+" "+hx+","+CY+" "+mx+","+my,fill:"rgba(31,95,168,.12)",stroke:"#1f5fa8","stroke-width":1.5},svg);
+    el("line",{x1:CX,y1:CY,x2:hx,y2:CY,stroke:c>=0?"#1b8a3a":"#d6322b","stroke-width":5,"stroke-linecap":"round"},svg);
+    el("line",{x1:hx,y1:CY,x2:mx,y2:my,stroke:s>=0?"#1b8a3a":"#d6322b","stroke-width":5,"stroke-linecap":"round"},svg);
+    el("circle",{cx:mx,cy:my,r:6,fill:"#7a3fa0"},svg);
+    txt(svg,mx+(c>=0?14:-14),my+(s>=0?-10:20),"M",{style:"italic",weight:"bold",fill:"#7a3fa0",size:17});
+    txt(svg,CX+(c>=0?-14:14),CY+(s>=0?-6:18),"O",{style:"italic",size:14});
+    txt(svg,hx,CY+(s>=0?18:-8),"H",{style:"italic",size:14});
+    if(Math.abs(c)>0.2) txt(svg,(CX+hx)/2,CY+(s>=0?34:-22),"|cos x|",{size:12,fill:"#555"});
+    if(Math.abs(s)>0.2) txt(svg,hx+(c>=0?12:-12),(CY+my)/2+4,"|sin x|",{size:12,fill:"#555",anchor:c>=0?"start":"end"});
+    txt(svg,(CX+mx)/2+(c>=0?-12:12),(CY+my)/2+(s>=0?-4:14),"1",{size:12,fill:"#7a3fa0"});
+    document.getElementById("res3").innerHTML=
+      "cos <i>x</i> = "+dec(c,3)+" : "+sg(c)+"<br>sin <i>x</i> = "+dec(s,3)+" : "+sg(s)+"<br>"+
+      "cos² <i>x</i> + sin² <i>x</i> = "+dec(c*c,3)+" + "+dec(s*s,3)+" = <b>"+dec(c*c+s*s,3)+"</b><br>"+
+      "<span class='approx'>Quel que soit <i>x</i> : −1 ≤ cos <i>x</i> ≤ 1, −1 ≤ sin <i>x</i> ≤ 1 et cos² <i>x</i> + sin² <i>x</i> = 1.</span>";
+  }
+  sl.oninput=draw;
+  snapButtons(document.getElementById("snaps3"),SNAP,v=>{sl.value=Math.max(-PI,Math.min(PI,v));draw();});
+  draw();
+})();
+
+/* =========================================================
+   ONGLET 4 : calculer sin x connaissant cos x
+   ========================================================= */
+(function(){
+  const svg=document.getElementById("svg4"), q4=document.getElementById("q4"), p4=document.getElementById("p4");
+  [2,3,4,5,6,8,10].forEach(q=>{const o=document.createElement("option");o.value=q;o.textContent=q;q4.appendChild(o);});
+  q4.value=5; p4.min=-5; p4.max=5; p4.value=3;
+  let pos=true; // sin > 0 ?
+  const ib=document.getElementById("int4");
+  [["x ∈ ]0 ; π[ : sin x &gt; 0",true],["x ∈ ]−π ; 0[ : sin x &lt; 0",false]].forEach(a=>{
+    const b=document.createElement("button");b.innerHTML=a[0];b.onclick=()=>{pos=a[1];draw();};ib.appendChild(b);});
+  const sn=document.getElementById("snaps4");
+  [[3,5],[1,4],[-2,3],[-4,5],[1,3],[-1,5]].forEach(a=>{
+    const b=document.createElement("button");b.innerHTML=a[0]<0?"−"+frac(-a[0],a[1]):frac(a[0],a[1]);
+    b.onclick=()=>{q4.value=a[1];p4.min=-a[1];p4.max=a[1];p4.value=a[0];draw();};sn.appendChild(b);});
+  q4.onchange=()=>{const q=+q4.value;p4.min=-q;p4.max=q;p4.value=Math.max(-q,Math.min(q,+p4.value));draw();};
+  p4.oninput=draw;
+  function simp(n){ // sqrt(n) = k*sqrt(m)
+    let k=1,m=n; for(let d=2;d*d<=m;d++){ while(m%(d*d)===0){m/=d*d;k*=d;} } return [k,m]; }
+  function sinHTML(p,q){
+    const n=q*q-p*p; if(n===0) return "0";
+    const [k,m]=simp(n); let a=k,b=q; const g=gcd(a,b); a/=g;b/=g;
+    let num = m===1 ? String(a) : (a===1?"":String(a))+"√"+m;
+    return b===1 ? num : frac(num,b);
+  }
+  function draw(){
+    const q=+q4.value, p=+p4.value, c=p/q;
+    [...ib.children].forEach((b,i)=>b.classList.toggle("on",(i===0)===pos));
+    document.getElementById("c4v").innerHTML=(p<0?"−":"")+frac(Math.abs(p),q)+' <span class="approx">≈ '+dec(c,2)+'</span>';
+    clear(svg); cercle(svg);
+    const hx=CX+S*c, sv=Math.sqrt(Math.max(0,1-c*c));
+    el("line",{x1:hx,y1:CY-S-20,x2:hx,y2:CY+S+20,stroke:"#1f5fa8","stroke-width":1.5,"stroke-dasharray":"6 4"},svg);
+    txt(svg,hx,CY+(sv>0.3?16:34),"cos x",{fill:"#1f5fa8",size:13,weight:"bold"});
+    const pts=[[sv,true],[-sv,false]];
+    pts.forEach(pt=>{
+      const y=CY-S*pt[0], keep=(pt[1]===pos);
+      if(Math.abs(sv)<1e-9 && !pt[1]) return;
+      el("circle",{cx:hx,cy:y,r:keep?7:6,fill:keep?(pt[1]?"#1b8a3a":"#d6322b"):"none",stroke:pt[1]?"#1b8a3a":"#d6322b","stroke-width":2,"stroke-dasharray":keep?"":"3 3"},svg);
+      txt(svg,hx+(c>=0?16:-16),y+5,keep?"M":"M′",{style:"italic",weight:keep?"bold":"normal",size:16,fill:pt[1]?"#1b8a3a":"#d6322b",anchor:c>=0?"start":"end"});
+    });
+    const n=q*q-p*p;
+    let h="<b>Méthode</b><br>① On sait que cos² <i>x</i> + sin² <i>x</i> = 1, donc sin² <i>x</i> = 1 − cos² <i>x</i> = 1 − "+frac(p*p,q*q)+" = "+frac(n,q*q)+".<br>";
+    if(n===0){
+      h+="② Donc sin <i>x</i> = 0 : le point-image est <i>I</i> ou <i>I′</i>, donc <i>x</i> = 0 ou π (hors de l'intervalle ouvert choisi).";
+    } else {
+      h+="② Il y a deux possibilités : sin <i>x</i> = "+sinHTML(p,q)+" ou sin <i>x</i> = −"+sinHTML(p,q)+" (les deux points <i>M</i> et <i>M′</i>, symétriques par rapport à l'axe des abscisses).<br>";
+      h+="③ Or "+(pos?"<span class='pos'>sin <i>x</i> &gt; 0</span> : on garde le point du haut.":"<span class='neg'>sin <i>x</i> &lt; 0</span> : on garde le point du bas.")+"<br>";
+      h+="<b>sin <i>x</i> = "+(pos?"":"−")+sinHTML(p,q)+"</b> <span class='approx'>≈ "+dec((pos?1:-1)*sv,3)+"</span>";
+    }
+    document.getElementById("res4").innerHTML=h;
+  }
+  draw();
+})();
+
+/* =========================================================
+   ONGLET 5 : symétries
+   ========================================================= */
+(function(){
+  const svg=document.getElementById("svg5"), sl=document.getElementById("x5");
+  const SYM=[
+    {id:"-x",   a:x=>-x,        t:"−x",      f:["cos(−x) = cos x","sin(−x) = −sin x"], arg:"−x",
+     w:"Symétrie par rapport à l'axe des abscisses : l'abscisse reste la même, l'ordonnée change de signe."},
+    {id:"pi-x", a:x=>PI-x,      t:"π − x",   f:["cos(π − x) = −cos x","sin(π − x) = sin x"], arg:"π − x",
+     w:"Symétrie par rapport à l'axe des ordonnées : l'abscisse change de signe, l'ordonnée reste la même."},
+    {id:"pi+x", a:x=>PI+x,      t:"π + x",   f:["cos(π + x) = −cos x","sin(π + x) = −sin x"], arg:"π + x",
+     w:"Symétrie par rapport à l'origine <i>O</i> : l'abscisse et l'ordonnée changent de signe."},
+    {id:"h-x",  a:x=>PI/2-x,    t:"π/2 − x", f:["cos(π/2 − x) = sin x","sin(π/2 − x) = cos x"], arg:"π/2 − x",
+     w:"Symétrie par rapport à la droite d'équation <i>y</i> = <i>x</i> : l'abscisse et l'ordonnée sont échangées."},
+    {id:"h+x",  a:x=>PI/2+x,    t:"π/2 + x", f:["cos(π/2 + x) = −sin x","sin(π/2 + x) = cos x"], arg:"π/2 + x",
+     w:"Quart de tour de centre <i>O</i> dans le sens direct : (cos x ; sin x) devient (−sin x ; cos x)."}
+  ];
+  let cur=1;
+  const sb=document.getElementById("sym5");
+  SYM.forEach((s,i)=>{const b=document.createElement("button");b.innerHTML="<i>x</i>→ "+s.t.replace("x","<i>x</i>");
+    b.onclick=()=>{cur=i;draw();};sb.appendChild(b);});
+  snapButtons(document.getElementById("snaps5"),[1,2,3,4,5,-2,-3,-5],v=>{sl.value=v;draw();});
+  document.getElementById("rect5").onchange=draw; sl.oninput=draw;
+  function dot(x,col,lab,dx,dy,r){
+    const [px,py]=P(x);
+    el("circle",{cx:px,cy:py,r:r||6,fill:col,stroke:"#fff","stroke-width":1.5},svg);
+    txt(svg,px+dx,py+dy,lab,{style:"italic",weight:"bold",fill:col,size:15});
+  }
+  function draw(){
+    [...sb.children].forEach((b,i)=>b.classList.toggle("on",i===cur));
+    const x=parseFloat(sl.value), s=SYM[cur], y=s.a(x);
+    document.getElementById("x5v").innerHTML=xFull(x);
+    clear(svg);
+    // élément de symétrie
+    const gc="#e0a800";
+    if(cur===0) el("line",{x1:CX-S-28,y1:CY,x2:CX+S+28,y2:CY,stroke:gc,"stroke-width":4,opacity:.7},svg);
+    if(cur===1) el("line",{x1:CX,y1:CY-S-28,x2:CX,y2:CY+S+28,stroke:gc,"stroke-width":4,opacity:.7},svg);
+    if(cur===3) el("line",{x1:CX-S-10,y1:CY+S+10,x2:CX+S+10,y2:CY-S-10,stroke:gc,"stroke-width":4,opacity:.7},svg);
+    if(cur===2) el("circle",{cx:CX,cy:CY,r:7,fill:gc,opacity:.9},svg);
+    cercle(svg);
+    const [mx,my]=P(x), [nx,ny]=P(y);
+    if(document.getElementById("rect5").checked){
+      const pts=[x,-x,PI-x,PI+x].map(P);
+      el("polygon",{points:[pts[0],pts[2],pts[3],pts[1]].map(p=>p.join(",")).join(" "),fill:"rgba(122,63,160,.08)",stroke:"#999","stroke-width":1.2,"stroke-dasharray":"4 3"},svg);
+      [[-x,"−x"],[PI-x,"π−x"],[PI+x,"π+x"]].forEach(a=>{const [qx,qy]=P(a[0]);
+        el("circle",{cx:qx,cy:qy,r:4,fill:"#999"},svg);
+        txt(svg,qx+(qx>CX?12:-12),qy+(qy<CY?-6:14),a[1],{size:12,fill:"#666"});});
+    } else {
+      el("line",{x1:mx,y1:my,x2:nx,y2:ny,stroke:"#999","stroke-width":1.2,"stroke-dasharray":"5 4"},svg);
+    }
+    dot(x,"#1f5fa8","M",(mx>CX?14:-14),(my<CY?-10:20));
+    dot(y,"#d9741a","M′",(nx>CX?16:-16),(ny<CY?-10:20));
+    const cx_=Math.cos(x), sx_=Math.sin(x), cy_=Math.cos(y), sy_=Math.sin(y);
+    document.getElementById("res5").innerHTML=
+      "<b>M</b> est le point-image de <i>x</i> et <b>M′</b> celui de "+s.t.replace("x","<i>x</i>")+" ≈ "+dec(y,2)+".<br>"+
+      "<span class='approx'>"+s.w+"</span><br>"+
+      "<b>"+s.f[0].replace(/x/g,"<i>x</i>")+"</b> &nbsp;;&nbsp; <b>"+s.f[1].replace(/x/g,"<i>x</i>")+"</b><br>"+
+      "Vérification : cos <i>x</i> = "+dec(cx_,3)+", sin <i>x</i> = "+dec(sx_,3)+"<br>"+
+      "<i>M′</i>(<span class='cc'>"+dec(cy_,3)+"</span> ; <span class='ss'>"+dec(sy_,3)+"</span>)";
+  }
+  draw();
+})();
+
+/* =========================================================
+   ONGLET 6 : entraînement
+   ========================================================= */
+(function(){
+  const svg=document.getElementById("svg6");
+  const VAL=[-1,-Math.sqrt(3)/2,-Math.SQRT1_2,-.5,0,.5,Math.SQRT1_2,Math.sqrt(3)/2,1];
+  let niveau=1, cur=0, selC=null, selS=null, fait=false, bon=0, tot=0;
+  const nb=document.getElementById("niv6");
+  [["1 : x dans ]−π ; π]",1],["2 : x quelconque",2]].forEach(a=>{
+    const b=document.createElement("button");b.textContent=a[0];b.onclick=()=>{niveau=a[1];nouveau();};nb.appendChild(b);});
+  function nouveau(){
+    [...nb.children].forEach((b,i)=>b.classList.toggle("on",(i+1)===niveau));
+    const ks=[]; for(let k=-11;k<=12;k++) if([2,3,4,6,8,9,0,12].includes(((k%12)+12)%12)) ks.push(k);
+    // multiples de pi/6, pi/4, pi/3 et pi/2 dans ]−π;π]
+    let n;
+    do{ n=ks[Math.floor(Math.random()*ks.length)]; if(niveau===2){ n+=12*(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*2)); } }
+    while(n===cur && ks.length>1);
+    cur=n; selC=selS=null; fait=false;
+    document.getElementById("q6x").innerHTML=piHTML(cur,12)+(cur===0?"":"");
+    document.getElementById("res6").innerHTML="";
+    build(); drawFig(false);
+  }
+  function build(){
+    ["oc6","os6"].forEach((id,r)=>{
+      const box=document.getElementById(id); box.innerHTML="";
+      VAL.forEach((v,i)=>{const b=document.createElement("button");b.innerHTML=exHTML(v);
+        b.onclick=()=>{ if(fait) return; if(r===0) selC=i; else selS=i;
+          [...box.children].forEach((x,j)=>x.classList.toggle("sel",j===(r===0?selC:selS))); };
+        box.appendChild(b);});
+    });
+  }
+  function drawFig(rev){
+    clear(svg); cercle(svg);
+    if(rev){
+      const x=cur*PI/12, [mx,my]=P(x);
+      el("line",{x1:CX,y1:CY,x2:mx,y2:my,stroke:"#999","stroke-width":1.2},svg);
+      el("line",{x1:mx,y1:my,x2:mx,y2:CY,stroke:"#d9741a","stroke-width":1.5,"stroke-dasharray":"5 4"},svg);
+      el("line",{x1:mx,y1:my,x2:CX,y2:my,stroke:"#1f5fa8","stroke-width":1.5,"stroke-dasharray":"5 4"},svg);
+      el("circle",{cx:mx,cy:my,r:7,fill:"#7a3fa0"},svg);
+      txt(svg,mx+(mx>CX?14:-14),my+(my<CY?-10:20),"M",{style:"italic",weight:"bold",fill:"#7a3fa0",size:17});
+    } else {
+      txt(svg,CX,CY-S-44,"Où est le point-image ? Réponds d'abord, puis vérifie.",{size:13,fill:"#777"});
+    }
+  }
+  function indice(){
+    const xp=norm(cur*PI/12), a=xp*12/PI, A=Math.round(a);
+    let ref,sym,quad;
+    if(A===0||Math.abs(A)===12||Math.abs(A)===6) return "Le point-image est sur un axe : on le lit directement.";
+    if(A>0&&A<6){ref=A;quad="I";sym=""}
+    else if(A>6){ref=12-A;quad="II";sym="symétrique de celui de "+piHTML(ref,12)+" par rapport à l'axe des ordonnées : cos change de signe, sin ne change pas."}
+    else if(A<-6){ref=12+A;quad="III";sym="symétrique de celui de "+piHTML(ref,12)+" par rapport à l'origine : cos et sin changent de signe."}
+    else {ref=-A;quad="IV";sym="symétrique de celui de "+piHTML(ref,12)+" par rapport à l'axe des abscisses : cos ne change pas, sin change de signe."}
+    return quad==="I" ? "Le point-image est dans le quadrant I : on lit directement le tableau pour "+piHTML(ref,12)+"."
+      : "Le point-image est dans le quadrant "+quad+" : il est "+sym;
+  }
+  document.getElementById("ver6").onclick=()=>{
+    if(fait) return;
+    if(selC===null||selS===null){document.getElementById("res6").innerHTML="Choisis une valeur pour cos et une pour sin.";return;}
+    const x=cur*PI/12, c=Math.cos(x), s=Math.sin(x);
+    const okC=Math.abs(VAL[selC]-c)<1e-9, okS=Math.abs(VAL[selS]-s)<1e-9;
+    [["oc6",selC,okC],["os6",selS,okS]].forEach(a=>{
+      const box=document.getElementById(a[0]);
+      [...box.children].forEach((b,j)=>{ b.classList.remove("sel");
+        const target=a[0]==="oc6"?c:s;
+        if(Math.abs(VAL[j]-target)<1e-9) b.classList.add("ok");
+        else if(j===a[1]) b.classList.add("ko");});
+    });
+    fait=true; tot++; if(okC&&okS) bon++;
+    document.getElementById("res6").innerHTML=(okC&&okS?"<span class='pos'>Bravo !</span> ":"<span class='neg'>Pas tout à fait.</span> ")+
+      "cos "+piHTML(cur,12)+" = "+exHTML(c)+" et sin "+piHTML(cur,12)+" = "+exHTML(s)+".<br><span class='approx'>"+indice()+"</span>";
+    document.getElementById("score6").textContent="Score : "+bon+" réussite(s) sur "+tot+".";
+    drawFig(true);
+  };
+  document.getElementById("nxt6").onclick=nouveau;
+  window.redraw6=()=>drawFig(fait);
+  nouveau();
+})();
+</script>
+</body>
+</html>
